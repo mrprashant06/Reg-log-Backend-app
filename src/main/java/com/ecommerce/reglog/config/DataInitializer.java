@@ -117,8 +117,8 @@ public class DataInitializer implements CommandLineRunner {
 
         // 1. Men's Fashion
         createProduct(
-                "AURA Slim-Fit Italian Merino Wool Blazer",
-                "aura-merino-wool-blazer",
+                "VASTRA Slim-Fit Italian Merino Wool Blazer",
+                "vastra-merino-wool-blazer",
                 "Handcrafted from super 130s Italian Merino wool, this single-breasted blazer combines modern tailoring with exceptional breathability. Features natural horn buttons, pick-stitched lapels, and double back vents.",
                 "Armani Exchange",
                 cat.get("mens-fashion"),

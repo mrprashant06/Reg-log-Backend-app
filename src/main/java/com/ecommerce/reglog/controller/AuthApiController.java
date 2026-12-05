@@ -34,7 +34,7 @@ import java.util.Optional;
 @RestController
 @RequestMapping("/api/auth")
 @CrossOrigin(originPatterns = "*", allowCredentials = "true")
-@Tag(name = "E-Commerce Glassmorphic Auth API", description = "Endpoints for Registration, Login, Forgot Password, Change Password, and OTP Verification")
+@Tag(name = "VASTRA Auth & OTP API", description = "Endpoints for Registration, Login, Forgot Password, Change Password, and Email/WhatsApp OTP Verification")
 public class AuthApiController {
 
     private static final Logger logger = LoggerFactory.getLogger(AuthApiController.class);

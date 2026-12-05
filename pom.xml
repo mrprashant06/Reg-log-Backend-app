@@ -10,10 +10,10 @@
         <relativePath/>
     </parent>
     <groupId>com.ecommerce</groupId>
-    <artifactId>reglog-backend</artifactId>
+    <artifactId>vastra-ecommerce-backend</artifactId>
     <version>1.0.0-SNAPSHOT</version>
-    <name>reglog-backend</name>
-    <description>Ecommerce User Authentication, Registration, Login, Logout, Forgot Password and Database Management Backend</description>
+    <name>vastra-ecommerce-backend</name>
+    <description>VASTRA E-Commerce Backend: Auth, OTP (Email & WhatsApp), Catalog, PayU & COD Checkout, Notifications, and VASTRA AI Concierge</description>
 
     <properties>
         <java.version>21</java.version>

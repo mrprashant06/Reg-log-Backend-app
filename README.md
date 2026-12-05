@@ -1,4 +1,4 @@
-# 🛡️ AURA LUXE — Spring Boot Authentication & OTP Backend
+# VASTRA — Spring Boot E-Commerce, OTP, Notifications & AI Concierge Backend
 
 Production-grade, high-performance authentication service built with **Java 21**, **Spring Boot 3.3.4**, **Spring Security (JJWT Stateless)**, **Spring Data JPA**, and **MySQL 8.0**.
 
