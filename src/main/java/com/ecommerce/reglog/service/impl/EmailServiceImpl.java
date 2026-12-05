@@ -25,6 +25,12 @@ public class EmailServiceImpl implements EmailService {
 
     private final JavaMailSender mailSender;
     private final TemplateEngine templateEngine;
+    private HttpsEmailRelay httpsEmailRelay;
+
+    @Autowired(required = false)
+    public void setHttpsEmailRelay(HttpsEmailRelay httpsEmailRelay) {
+        this.httpsEmailRelay = httpsEmailRelay;
+    }
 
     @Value("${app.client.frontend-url:http://localhost:5173}")
     private String frontendUrl;
@@ -68,12 +74,13 @@ public class EmailServiceImpl implements EmailService {
             throw new IllegalArgumentException("Please enter a valid email address to receive your OTP code.");
         }
 
-        if (mailSender == null || mailHost == null || mailHost.isBlank()
+        boolean usingRelay = httpsEmailRelay != null && httpsEmailRelay.isActive();
+        if (!usingRelay && (mailSender == null || mailHost == null || mailHost.isBlank()
                 || mailUsername == null || mailUsername.isBlank()
                 || "your-email@gmail.com".equalsIgnoreCase(mailUsername.trim())
-                || (mailPassword != null && ("your-app-password".equalsIgnoreCase(mailPassword.trim()) || "abcdefghijklmnop".equalsIgnoreCase(mailPassword.trim())))) {
+                || (mailPassword != null && ("your-app-password".equalsIgnoreCase(mailPassword.trim()) || "abcdefghijklmnop".equalsIgnoreCase(mailPassword.trim()))))) {
             throw new IllegalStateException(
-                    "SMTP email server is not configured (set your real MAIL_USERNAME and Google App Password MAIL_PASSWORD in backend .env)."
+                    "SMTP email server is not configured (set MAIL_USERNAME & MAIL_PASSWORD, or EMAIL_PROVIDER=resend/brevo with EMAIL_API_KEY)."
             );
         }
 
@@ -143,6 +150,21 @@ public class EmailServiceImpl implements EmailService {
             htmlBody = templateEngine.process("email/otp-verification", ctx);
         } else {
             htmlBody = "<p>Hello " + safeName + ",</p><p>" + leadText + "</p><h2>" + otpCode + "</h2><p>Valid for " + validMinutes + " minutes.</p>";
+        }
+
+        if (usingRelay) {
+            HttpsEmailRelay.RelayResult res = httpsEmailRelay.send(
+                    resolveSenderAddress(),
+                    fromName,
+                    toEmail.trim(),
+                    subject,
+                    plainText,
+                    htmlBody
+            );
+            if (!res.success()) {
+                throw new IllegalStateException("Unable to deliver OTP email to " + toEmail + ": " + res.errorMessage());
+            }
+            return;
         }
 
         try {

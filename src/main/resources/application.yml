@@ -45,6 +45,8 @@ notification:
   refund-timeline-policy: ${PAYU_REFUND_TIMELINE:}
   email:
     enabled: ${NOTIFICATION_EMAIL_ENABLED:true}
+    provider: ${EMAIL_PROVIDER:smtp}
+    api-key: ${EMAIL_API_KEY:}
     from-address: ${MAIL_FROM_ADDRESS:${MAIL_USERNAME:concierge@vastra-atelier.com}}
     from-name: ${MAIL_FROM_NAME:VASTRA Atelier}
   whatsapp:

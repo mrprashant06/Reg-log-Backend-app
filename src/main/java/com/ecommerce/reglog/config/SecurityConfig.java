@@ -4,6 +4,7 @@ import com.ecommerce.reglog.security.CustomAccessDeniedHandler;
 import com.ecommerce.reglog.security.JwtAuthenticationEntryPoint;
 import com.ecommerce.reglog.security.JwtAuthenticationFilter;
 import com.ecommerce.reglog.security.UserDetailsServiceImpl;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -36,6 +37,9 @@ public class SecurityConfig {
     private final CustomAccessDeniedHandler accessDeniedHandler;
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
     private final PasswordEncoder passwordEncoder;
+
+    @Value("${app.cors.allowed-origins:http://localhost:3000,http://localhost:5173,http://localhost:4200}")
+    private String allowedOriginsRaw;
 
     public SecurityConfig(UserDetailsServiceImpl userDetailsService,
                           JwtAuthenticationEntryPoint unauthorizedHandler,
@@ -84,6 +88,7 @@ public class SecurityConfig {
                     "/api/search/**",
                     "/api/recommendations/**",
                     "/api/chat/**",
+                    "/api/health",
                     "/api/addresses/pincode/**",
                     "/api/payments/payu/response",
                     "/api/payments/payu/webhook",
@@ -122,15 +127,19 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(List.of(
-            "http://localhost:3000",
-            "http://localhost:5173",
-            "http://localhost:5174",
-            "http://localhost:4200",
-            "http://127.0.0.1:3000",
-            "http://127.0.0.1:5173",
-            "http://127.0.0.1:5174"
+        List<String> patterns = new java.util.ArrayList<>(List.of(
+            "http://localhost:*",
+            "http://127.0.0.1:*",
+            "https://*.vercel.app",
+            "https://*.netlify.app"
         ));
+        if (allowedOriginsRaw != null && !allowedOriginsRaw.isBlank()) {
+            Arrays.stream(allowedOriginsRaw.split(","))
+                    .map(String::trim)
+                    .filter(s -> !s.isBlank())
+                    .forEach(patterns::add);
+        }
+        configuration.setAllowedOriginPatterns(patterns);
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setAllowCredentials(true);

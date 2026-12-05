@@ -32,6 +32,12 @@ public class EmailNotificationServiceImpl implements EmailNotificationService {
 
     private final JavaMailSender mailSender;
     private final TemplateEngine templateEngine;
+    private HttpsEmailRelay httpsEmailRelay;
+
+    @Autowired(required = false)
+    public void setHttpsEmailRelay(HttpsEmailRelay httpsEmailRelay) {
+        this.httpsEmailRelay = httpsEmailRelay;
+    }
 
     @Value("${notification.email.enabled:true}")
     private boolean emailEnabled;
@@ -109,7 +115,8 @@ public class EmailNotificationServiceImpl implements EmailNotificationService {
             return NotificationDeliveryResult.failed("Invalid or missing customer email address: '" + recipientEmail + "'", subject, plainText, false);
         }
 
-        if (mailSender == null || mailHost == null || mailHost.isBlank()) {
+        boolean usingRelay = httpsEmailRelay != null && httpsEmailRelay.isActive();
+        if (!usingRelay && (mailSender == null || mailHost == null || mailHost.isBlank())) {
             return NotificationDeliveryResult.failed("SMTP mail server is not configured (MAIL_HOST missing)", subject, plainText, true);
         }
 
@@ -117,6 +124,13 @@ public class EmailNotificationServiceImpl implements EmailNotificationService {
             Context ctx = new Context();
             ctx.setVariables(vars);
             String htmlBody = templateEngine.process(templateName, ctx);
+
+            if (usingRelay) {
+                HttpsEmailRelay.RelayResult relay = httpsEmailRelay.send(fromAddress, fromName, recipientEmail, subject, plainText, htmlBody);
+                return relay.success()
+                        ? NotificationDeliveryResult.sent(relay.messageId(), subject, plainText)
+                        : NotificationDeliveryResult.failed(truncate(relay.errorMessage(), 550), subject, plainText, relay.retryable());
+            }
 
             MimeMessage mimeMessage = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, StandardCharsets.UTF_8.name());
@@ -146,16 +160,20 @@ public class EmailNotificationServiceImpl implements EmailNotificationService {
 
     @Override
     public Map<String, Object> getChannelDiagnostics() {
+        boolean usingRelay = httpsEmailRelay != null && httpsEmailRelay.isActive();
         java.util.List<String> missing = new java.util.ArrayList<>();
-        if (mailHost == null || mailHost.isBlank()) missing.add("MAIL_HOST");
-        if (mailUsername == null || mailUsername.isBlank()) missing.add("MAIL_USERNAME");
-        if (mailPassword == null || mailPassword.isBlank()) missing.add("MAIL_PASSWORD");
-        if (mailSender == null) missing.add("JavaMailSender");
-        boolean configured = emailEnabled && mailSender != null && mailHost != null && !mailHost.isBlank();
+        if (!usingRelay) {
+            if (mailHost == null || mailHost.isBlank()) missing.add("MAIL_HOST");
+            if (mailUsername == null || mailUsername.isBlank()) missing.add("MAIL_USERNAME");
+            if (mailPassword == null || mailPassword.isBlank()) missing.add("MAIL_PASSWORD");
+            if (mailSender == null) missing.add("JavaMailSender");
+        }
+        boolean configured = emailEnabled && (usingRelay || (mailSender != null && mailHost != null && !mailHost.isBlank()));
 
         Map<String, Object> out = new java.util.LinkedHashMap<>();
         out.put("enabled", emailEnabled);
         out.put("configured", configured);
+        out.put("provider", usingRelay ? httpsEmailRelay.getProviderName() : "smtp");
         out.put("host", mailHost != null && !mailHost.isBlank() ? mailHost : null);
         out.put("fromAddress", fromAddress);
         out.put("missingFields", missing);
