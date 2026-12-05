@@ -9,6 +9,8 @@ import java.time.Instant;
 @Entity
 @Table(name = "payments", indexes = {
     @Index(name = "idx_payments_order", columnList = "order_id"),
+    @Index(name = "idx_payments_txnid", columnList = "transaction_id"),
+    @Index(name = "idx_payments_payu_mihpayid", columnList = "payu_mihpayid"),
     @Index(name = "idx_payments_razorpay_order", columnList = "razorpay_order_id"),
     @Index(name = "idx_payments_razorpay_payment", columnList = "razorpay_payment_id")
 })
@@ -31,12 +33,34 @@ public class Payment {
     @Column(name = "payment_method", nullable = false, length = 50)
     private String paymentMethod;
 
+    @Column(name = "payment_provider", length = 50)
+    private String paymentProvider = "PAYU";
+
     @Column(nullable = false, precision = 12, scale = 2)
     private BigDecimal amount = BigDecimal.ZERO;
 
     @Column(nullable = false, length = 10)
     private String currency = "INR";
 
+    @Column(name = "transaction_id", length = 100)
+    private String transactionId;
+
+    @Column(name = "payu_mihpayid", length = 100)
+    private String payuMihpayid;
+
+    @Column(name = "payu_status", length = 50)
+    private String payuStatus;
+
+    @Column(name = "payu_mode", length = 50)
+    private String payuMode;
+
+    @Column(name = "payu_bank_ref_num", length = 100)
+    private String payuBankRefNum;
+
+    @Column(name = "payu_hash", length = 255)
+    private String payuHash;
+
+    // Preserved for backwards compatibility with historical transactions
     @Column(name = "razorpay_order_id", length = 100)
     private String razorpayOrderId;
 
@@ -120,6 +144,62 @@ public class Payment {
 
     public void setCurrency(String currency) {
         this.currency = currency;
+    }
+
+    public String getPaymentProvider() {
+        return paymentProvider;
+    }
+
+    public void setPaymentProvider(String paymentProvider) {
+        this.paymentProvider = paymentProvider;
+    }
+
+    public String getTransactionId() {
+        return transactionId;
+    }
+
+    public void setTransactionId(String transactionId) {
+        this.transactionId = transactionId;
+    }
+
+    public String getPayuMihpayid() {
+        return payuMihpayid;
+    }
+
+    public void setPayuMihpayid(String payuMihpayid) {
+        this.payuMihpayid = payuMihpayid;
+    }
+
+    public String getPayuStatus() {
+        return payuStatus;
+    }
+
+    public void setPayuStatus(String payuStatus) {
+        this.payuStatus = payuStatus;
+    }
+
+    public String getPayuMode() {
+        return payuMode;
+    }
+
+    public void setPayuMode(String payuMode) {
+        this.payuMode = payuMode;
+    }
+
+    public String getPayuBankRefNum() {
+        return payuBankRefNum;
+    }
+
+    public void setPayuBankRefNum(String payuBankRefNum) {
+        this.payuBankRefNum = payuBankRefNum;
+    }
+
+    public String getPayuHash() {
+        return payuHash;
+    }
+
+    public void setPayuHash(String payuHash) {
+        this.payuHash = payuHash;
     }
 
     public String getRazorpayOrderId() {

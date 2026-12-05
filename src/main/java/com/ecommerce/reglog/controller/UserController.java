@@ -2,6 +2,7 @@ package com.ecommerce.reglog.controller;
 
 import com.ecommerce.reglog.dto.request.AddressRequest;
 import com.ecommerce.reglog.dto.request.ChangePasswordRequest;
+import com.ecommerce.reglog.dto.request.NotificationPreferencesRequest;
 import com.ecommerce.reglog.dto.request.UpdateProfileRequest;
 import com.ecommerce.reglog.dto.response.AddressResponse;
 import com.ecommerce.reglog.dto.response.ApiResponse;
@@ -42,6 +43,15 @@ public class UserController {
             @Valid @RequestBody UpdateProfileRequest request) {
         UserProfileResponse updatedProfile = userService.updateProfile(userPrincipal.getId(), request);
         return ResponseEntity.ok(ApiResponse.success("Profile updated successfully", updatedProfile));
+    }
+
+    @PutMapping("/notification-preferences")
+    @Operation(summary = "Update Notification Preferences", description = "Manages customer WhatsApp transactional order alerts and optional marketing opt-ins separately.")
+    public ResponseEntity<ApiResponse<UserProfileResponse>> updateNotificationPreferences(
+            @AuthenticationPrincipal UserPrincipal userPrincipal,
+            @RequestBody NotificationPreferencesRequest request) {
+        UserProfileResponse updatedProfile = userService.updateNotificationPreferences(userPrincipal.getId(), request);
+        return ResponseEntity.ok(ApiResponse.success("Notification preferences updated", updatedProfile));
     }
 
     @PostMapping("/change-password")

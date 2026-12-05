@@ -11,6 +11,7 @@ public class AddressResponse {
     private AddressType addressType;
     private String streetAddress;
     private String apartmentSuite;
+    private String landmark;
     private String city;
     private String state;
     private String postalCode;
@@ -40,6 +41,7 @@ public class AddressResponse {
         res.setAddressType(a.getAddressType());
         res.setStreetAddress(a.getStreetAddress());
         res.setApartmentSuite(a.getApartmentSuite());
+        res.setLandmark(a.getLandmark());
         res.setCity(a.getCity());
         res.setState(a.getState());
         res.setPostalCode(a.getPostalCode());
@@ -94,6 +96,14 @@ public class AddressResponse {
 
     public void setApartmentSuite(String apartmentSuite) {
         this.apartmentSuite = apartmentSuite;
+    }
+
+    public String getLandmark() {
+        return landmark;
+    }
+
+    public void setLandmark(String landmark) {
+        this.landmark = landmark;
     }
 
     public String getHouseFlatNumber() {

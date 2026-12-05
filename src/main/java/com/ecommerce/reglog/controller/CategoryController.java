@@ -27,10 +27,27 @@ public class CategoryController {
     }
 
     @GetMapping("/categories")
-    @Operation(summary = "Get All Categories", description = "Retrieves all active categories ordered by display order.")
-    public ResponseEntity<ApiResponse<List<CategoryResponse>>> getAllCategories() {
-        List<CategoryResponse> categories = categoryService.getAllActiveCategories();
+    @Operation(summary = "Get All Categories", description = "Retrieves active categories ordered by display order, optionally filtered by gender.")
+    public ResponseEntity<ApiResponse<List<CategoryResponse>>> getAllCategories(
+            @RequestParam(required = false) String gender) {
+        List<CategoryResponse> categories = (gender != null && !gender.isBlank())
+                ? categoryService.getCategoriesByGender(gender)
+                : categoryService.getAllActiveCategories();
         return ResponseEntity.ok(ApiResponse.success("Categories retrieved successfully", categories));
+    }
+
+    @GetMapping("/categories/men")
+    @Operation(summary = "Get Men's Fashion Categories")
+    public ResponseEntity<ApiResponse<List<CategoryResponse>>> getMenCategories() {
+        List<CategoryResponse> categories = categoryService.getCategoriesByGender("MEN");
+        return ResponseEntity.ok(ApiResponse.success("Men categories retrieved successfully", categories));
+    }
+
+    @GetMapping("/categories/women")
+    @Operation(summary = "Get Women's Fashion Categories")
+    public ResponseEntity<ApiResponse<List<CategoryResponse>>> getWomenCategories() {
+        List<CategoryResponse> categories = categoryService.getCategoriesByGender("WOMEN");
+        return ResponseEntity.ok(ApiResponse.success("Women categories retrieved successfully", categories));
     }
 
     @GetMapping("/categories/{id}")

@@ -17,6 +17,8 @@ public class UserProfileResponse {
     private UserStatus status;
     private Set<String> roles;
     private List<AddressResponse> addresses;
+    private Boolean whatsappOrderUpdatesOptIn;
+    private Boolean whatsappMarketingOptIn;
     private Instant lastLoginAt;
     private Instant createdAt;
 
@@ -124,5 +126,21 @@ public class UserProfileResponse {
 
     public void setCreatedAt(Instant createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public Boolean getWhatsappOrderUpdatesOptIn() {
+        return whatsappOrderUpdatesOptIn;
+    }
+
+    public void setWhatsappOrderUpdatesOptIn(Boolean whatsappOrderUpdatesOptIn) {
+        this.whatsappOrderUpdatesOptIn = whatsappOrderUpdatesOptIn;
+    }
+
+    public Boolean getWhatsappMarketingOptIn() {
+        return whatsappMarketingOptIn;
+    }
+
+    public void setWhatsappMarketingOptIn(Boolean whatsappMarketingOptIn) {
+        this.whatsappMarketingOptIn = whatsappMarketingOptIn;
     }
 }

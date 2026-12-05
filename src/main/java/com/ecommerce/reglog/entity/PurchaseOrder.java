@@ -68,6 +68,9 @@ public class PurchaseOrder {
     @Column(name = "shipping_apartment_suite", length = 100)
     private String shippingApartmentSuite;
 
+    @Column(name = "shipping_landmark", length = 150)
+    private String shippingLandmark;
+
     @Column(name = "shipping_city", nullable = false, length = 100)
     private String shippingCity;
 
@@ -91,6 +94,15 @@ public class PurchaseOrder {
 
     @Column(name = "cancellation_reason", length = 300)
     private String cancellationReason;
+
+    @Column(name = "cancelled_at")
+    private Instant cancelledAt;
+
+    @Column(name = "refund_status", length = 40)
+    private String refundStatus;
+
+    @Column(name = "refund_amount", precision = 12, scale = 2)
+    private BigDecimal refundAmount;
 
     @Column(name = "return_reason", length = 300)
     private String returnReason;
@@ -241,6 +253,14 @@ public class PurchaseOrder {
         this.shippingApartmentSuite = shippingApartmentSuite;
     }
 
+    public String getShippingLandmark() {
+        return shippingLandmark;
+    }
+
+    public void setShippingLandmark(String shippingLandmark) {
+        this.shippingLandmark = shippingLandmark;
+    }
+
     public String getShippingCity() {
         return shippingCity;
     }
@@ -303,6 +323,30 @@ public class PurchaseOrder {
 
     public void setCancellationReason(String cancellationReason) {
         this.cancellationReason = cancellationReason;
+    }
+
+    public Instant getCancelledAt() {
+        return cancelledAt;
+    }
+
+    public void setCancelledAt(Instant cancelledAt) {
+        this.cancelledAt = cancelledAt;
+    }
+
+    public String getRefundStatus() {
+        return refundStatus;
+    }
+
+    public void setRefundStatus(String refundStatus) {
+        this.refundStatus = refundStatus;
+    }
+
+    public BigDecimal getRefundAmount() {
+        return refundAmount;
+    }
+
+    public void setRefundAmount(BigDecimal refundAmount) {
+        this.refundAmount = refundAmount;
     }
 
     public String getReturnReason() {

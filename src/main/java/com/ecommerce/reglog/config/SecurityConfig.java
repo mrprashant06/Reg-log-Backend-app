@@ -76,20 +76,26 @@ public class SecurityConfig {
                 // Protected auth endpoints
                 .requestMatchers("/api/auth/change-password", "/api/auth/me").authenticated()
                 // Admin-only endpoints
-                .requestMatchers("/api/admin/**", "/api/v1/admin/**").hasRole("ADMIN")
+                .requestMatchers("/api/admin/**", "/api/v1/admin/**").hasAnyAuthority("ROLE_ADMIN", "ADMIN")
                 // Public browsing endpoints
                 .requestMatchers(
                     "/api/categories/**",
                     "/api/products/**",
                     "/api/search/**",
                     "/api/recommendations/**",
+                    "/api/chat/**",
+                    "/api/addresses/pincode/**",
+                    "/api/payments/payu/response",
+                    "/api/payments/payu/webhook",
                     "/api/v1/auth/**",
                     "/api/auth/**",
                     "/v3/api-docs/**",
                     "/swagger-ui/**",
                     "/swagger-ui.html",
                     "/h2-console/**",
-                    "/actuator/health"
+                    "/actuator/health",
+                    "/favicon.ico",
+                    "/error"
                 ).permitAll()
                 // Authenticated customer endpoints
                 .requestMatchers(

@@ -33,6 +33,22 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Override
     @Transactional(readOnly = true)
+    public List<CategoryResponse> getCategoriesByGender(String gender) {
+        if (gender == null || gender.isBlank() || "ALL".equalsIgnoreCase(gender)) {
+            return getAllActiveCategories();
+        }
+        try {
+            com.ecommerce.reglog.enums.Gender g = com.ecommerce.reglog.enums.Gender.valueOf(gender.trim().toUpperCase());
+            return categoryRepository.findByGenderAndIsActiveTrueOrderByDisplayOrderAsc(g).stream()
+                    .map(CategoryResponse::fromEntity)
+                    .collect(Collectors.toList());
+        } catch (Exception e) {
+            return getAllActiveCategories();
+        }
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public CategoryResponse getCategoryById(Long id) {
         Category category = categoryRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Category", "id", id));
@@ -64,6 +80,11 @@ public class CategoryServiceImpl implements CategoryService {
         category.setDescription(dto.getDescription());
         category.setImageUrl(dto.getImageUrl());
         category.setDisplayOrder(dto.getDisplayOrder() != null ? dto.getDisplayOrder() : 0);
+        if (dto.getGender() != null && !dto.getGender().isBlank()) {
+            try {
+                category.setGender(com.ecommerce.reglog.enums.Gender.valueOf(dto.getGender().trim().toUpperCase()));
+            } catch (Exception ignored) {}
+        }
         category.setIsActive(dto.getIsActive() != null ? dto.getIsActive() : true);
         category.setCreatedAt(Instant.now());
         category.setUpdatedAt(Instant.now());

@@ -119,6 +119,62 @@ public class ProductController {
         return ResponseEntity.ok(ApiResponse.success("Featured products retrieved", products));
     }
 
+    @GetMapping("/men")
+    @Operation(summary = "Get Men's Fashion Products")
+    public ResponseEntity<ApiResponse<PageResponse<ProductSummaryResponse>>> getMenProducts(
+            @RequestParam(required = false) String query,
+            @RequestParam(required = false) Long categoryId,
+            @RequestParam(required = false) String categorySlug,
+            @RequestParam(required = false) BigDecimal minPrice,
+            @RequestParam(required = false) BigDecimal maxPrice,
+            @RequestParam(required = false) List<String> brands,
+            @RequestParam(required = false) List<String> colors,
+            @RequestParam(required = false) List<String> sizes,
+            @RequestParam(defaultValue = "newest") String sortBy,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "16") int size,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        return getProducts(query, categoryId, categorySlug, minPrice, maxPrice, brands, colors, sizes, null, "MEN", sortBy, page, size, principal);
+    }
+
+    @GetMapping("/women")
+    @Operation(summary = "Get Women's Fashion Products")
+    public ResponseEntity<ApiResponse<PageResponse<ProductSummaryResponse>>> getWomenProducts(
+            @RequestParam(required = false) String query,
+            @RequestParam(required = false) Long categoryId,
+            @RequestParam(required = false) String categorySlug,
+            @RequestParam(required = false) BigDecimal minPrice,
+            @RequestParam(required = false) BigDecimal maxPrice,
+            @RequestParam(required = false) List<String> brands,
+            @RequestParam(required = false) List<String> colors,
+            @RequestParam(required = false) List<String> sizes,
+            @RequestParam(defaultValue = "newest") String sortBy,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "16") int size,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        return getProducts(query, categoryId, categorySlug, minPrice, maxPrice, brands, colors, sizes, null, "WOMEN", sortBy, page, size, principal);
+    }
+
+    @GetMapping("/new-arrivals")
+    @Operation(summary = "Get New Arrivals Products")
+    public ResponseEntity<ApiResponse<PageResponse<ProductSummaryResponse>>> getNewArrivals(
+            @RequestParam(required = false) String gender,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "16") int size,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        return getProducts(null, null, null, null, null, null, null, null, null, gender, "newest", page, size, principal);
+    }
+
+    @GetMapping("/best-sellers")
+    @Operation(summary = "Get Best Seller Products")
+    public ResponseEntity<ApiResponse<PageResponse<ProductSummaryResponse>>> getBestSellers(
+            @RequestParam(required = false) String gender,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "16") int size,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        return getProducts(null, null, null, null, null, null, null, null, null, gender, "popular", page, size, principal);
+    }
+
     @GetMapping("/top-rated")
     @Operation(summary = "Get Top Rated Products")
     public ResponseEntity<ApiResponse<List<ProductSummaryResponse>>> getTopRatedProducts() {

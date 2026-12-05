@@ -8,11 +8,14 @@ import com.ecommerce.reglog.entity.OrderItem;
 import com.ecommerce.reglog.entity.Product;
 import com.ecommerce.reglog.entity.PurchaseOrder;
 import com.ecommerce.reglog.enums.OrderStatus;
+import com.ecommerce.reglog.enums.PaymentMethod;
+import com.ecommerce.reglog.enums.PaymentStatus;
 import com.ecommerce.reglog.exception.BadRequestException;
 import com.ecommerce.reglog.exception.ResourceNotFoundException;
 import com.ecommerce.reglog.repository.OrderRepository;
 import com.ecommerce.reglog.repository.ProductRepository;
 import com.ecommerce.reglog.repository.spec.OrderSpecification;
+import com.ecommerce.reglog.service.OrderNotificationService;
 import com.ecommerce.reglog.service.OrderService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -22,6 +25,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 
 @Service
@@ -29,10 +33,15 @@ public class OrderServiceImpl implements OrderService {
 
     private final OrderRepository orderRepository;
     private final ProductRepository productRepository;
+    private final OrderNotificationService orderNotificationService;
 
-    public OrderServiceImpl(OrderRepository orderRepository, ProductRepository productRepository) {
+    public OrderServiceImpl(
+            OrderRepository orderRepository,
+            ProductRepository productRepository,
+            OrderNotificationService orderNotificationService) {
         this.orderRepository = orderRepository;
         this.productRepository = productRepository;
+        this.orderNotificationService = orderNotificationService;
     }
 
     @Override
@@ -77,21 +86,63 @@ public class OrderServiceImpl implements OrderService {
             throw new BadRequestException("Orders that have shipped or delivered cannot be cancelled. You can request a return after delivery.");
         }
 
+        String cancelReason = (request != null && request.getReason() != null && !request.getReason().trim().isEmpty())
+                ? request.getReason().trim()
+                : "Customer requested cancellation";
+
+        PurchaseOrder updated = performCancellation(order, cancelReason);
+        return OrderResponse.fromEntity(updated);
+    }
+
+    @Override
+    @Transactional
+    public void adminCancelOrder(Long orderId, String reason) {
+        PurchaseOrder order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Order", "id", orderId));
+        if (order.getOrderStatus() == OrderStatus.CANCELLED) {
+            return;
+        }
+        String resolvedReason = (reason != null && !reason.trim().isEmpty())
+                ? reason.trim()
+                : "Cancelled by administrator";
+        performCancellation(order, resolvedReason);
+    }
+
+    private PurchaseOrder performCancellation(PurchaseOrder order, String cancelReason) {
+        Instant now = Instant.now();
         order.setOrderStatus(OrderStatus.CANCELLED);
-        order.setCancellationReason(request.getReason());
-        order.setUpdatedAt(Instant.now());
+        order.setCancellationReason(cancelReason);
+        order.setCancelledAt(now);
+        order.setUpdatedAt(now);
+
+        if (order.getPaymentMethod() == PaymentMethod.COD) {
+            order.setRefundStatus("NOT_APPLICABLE");
+            order.setRefundAmount(null);
+        } else if (order.getPaymentStatus() == PaymentStatus.REFUNDED) {
+            order.setRefundStatus("COMPLETED");
+            order.setRefundAmount(order.getTotalAmount());
+        } else if (order.getPaymentStatus() == PaymentStatus.PAID || order.getPaymentStatus() == PaymentStatus.SUCCESS) {
+            order.setRefundStatus("INITIATED");
+            order.setRefundAmount(order.getTotalAmount());
+        } else {
+            order.setRefundStatus("NONE");
+            order.setRefundAmount(BigDecimal.ZERO);
+        }
 
         // Restore product stock
-        for (OrderItem item : order.getItems()) {
-            if (item.getProduct() != null) {
-                Product p = item.getProduct();
-                p.setAvailableStock(p.getAvailableStock() + item.getQuantity());
-                productRepository.save(p);
+        if (order.getItems() != null) {
+            for (OrderItem item : order.getItems()) {
+                if (item.getProduct() != null) {
+                    Product p = item.getProduct();
+                    p.setAvailableStock(p.getAvailableStock() + item.getQuantity());
+                    productRepository.save(p);
+                }
             }
         }
 
         PurchaseOrder updated = orderRepository.save(order);
-        return OrderResponse.fromEntity(updated);
+        orderNotificationService.triggerOrderCancellation(updated);
+        return updated;
     }
 
     @Override
@@ -104,10 +155,108 @@ public class OrderServiceImpl implements OrderService {
             throw new BadRequestException("Only delivered orders can be requested for return");
         }
 
+        String retReason = (request != null && request.getReason() != null && !request.getReason().trim().isEmpty())
+                ? request.getReason().trim()
+                : "Customer requested return";
+
         order.setOrderStatus(OrderStatus.RETURNED);
-        order.setReturnReason(request.getReason());
+        order.setReturnReason(retReason);
         order.setUpdatedAt(Instant.now());
 
+        PurchaseOrder updated = orderRepository.save(order);
+        return OrderResponse.fromEntity(updated);
+    }
+
+    @Override
+    @Transactional
+    public void deleteOrder(Long userId, Long orderId) {
+        PurchaseOrder order;
+        if (userId != null) {
+            order = orderRepository.findByIdAndUserId(orderId, userId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Order", "id", orderId));
+        } else {
+            order = orderRepository.findById(orderId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Order", "id", orderId));
+        }
+
+        // Restore product stock if not already cancelled or returned
+        if (order.getOrderStatus() != OrderStatus.CANCELLED && order.getOrderStatus() != OrderStatus.RETURNED) {
+            if (order.getItems() != null) {
+                for (OrderItem item : order.getItems()) {
+                    if (item.getProduct() != null) {
+                        Product p = item.getProduct();
+                        p.setAvailableStock(p.getAvailableStock() + item.getQuantity());
+                        productRepository.save(p);
+                    }
+                }
+            }
+        }
+
+        orderRepository.delete(order);
+    }
+
+    @Override
+    @Transactional
+    public OrderResponse deleteOrderItem(Long userId, Long orderId, Long itemId) {
+        PurchaseOrder order;
+        if (userId != null) {
+            order = orderRepository.findByIdAndUserId(orderId, userId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Order", "id", orderId));
+        } else {
+            order = orderRepository.findById(orderId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Order", "id", orderId));
+        }
+
+        if (order.getOrderStatus() == OrderStatus.SHIPPED ||
+            order.getOrderStatus() == OrderStatus.OUT_FOR_DELIVERY ||
+            order.getOrderStatus() == OrderStatus.DELIVERED) {
+            throw new BadRequestException("Cannot remove items from an order that is already shipped or delivered.");
+        }
+
+        OrderItem targetItem = null;
+        if (order.getItems() != null) {
+            for (OrderItem item : order.getItems()) {
+                if (item.getId() != null && item.getId().equals(itemId)) {
+                    targetItem = item;
+                    break;
+                }
+            }
+        }
+
+        if (targetItem == null) {
+            throw new ResourceNotFoundException("OrderItem", "id", itemId);
+        }
+
+        // Restore product stock
+        if (targetItem.getProduct() != null) {
+            Product p = targetItem.getProduct();
+            p.setAvailableStock(p.getAvailableStock() + targetItem.getQuantity());
+            productRepository.save(p);
+        }
+
+        // Remove item from order list
+        order.getItems().remove(targetItem);
+
+        // If no items left, mark order as cancelled
+        if (order.getItems().isEmpty()) {
+            order.setOrderStatus(OrderStatus.CANCELLED);
+            order.setCancellationReason("All items removed from order");
+            order.setSubtotal(BigDecimal.ZERO);
+            order.setTotalAmount(BigDecimal.ZERO);
+        } else {
+            // Recalculate totals
+            BigDecimal newSubtotal = BigDecimal.ZERO;
+            for (OrderItem remaining : order.getItems()) {
+                newSubtotal = newSubtotal.add(remaining.getTotalPrice() != null ? remaining.getTotalPrice() : BigDecimal.ZERO);
+            }
+            order.setSubtotal(newSubtotal);
+            BigDecimal discount = order.getDiscountAmount() != null ? order.getDiscountAmount() : BigDecimal.ZERO;
+            BigDecimal delivery = order.getDeliveryCharge() != null ? order.getDeliveryCharge() : BigDecimal.ZERO;
+            BigDecimal newTotal = newSubtotal.subtract(discount).add(delivery);
+            order.setTotalAmount(newTotal.compareTo(BigDecimal.ZERO) < 0 ? BigDecimal.ZERO : newTotal);
+        }
+
+        order.setUpdatedAt(Instant.now());
         PurchaseOrder updated = orderRepository.save(order);
         return OrderResponse.fromEntity(updated);
     }

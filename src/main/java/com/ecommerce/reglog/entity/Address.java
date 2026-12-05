@@ -34,6 +34,9 @@ public class Address {
     @Column(name = "apartment_suite", length = 100)
     private String apartmentSuite;
 
+    @Column(name = "landmark", length = 150)
+    private String landmark;
+
     @Column(nullable = false, length = 100)
     private String city;
 
@@ -132,6 +135,14 @@ public class Address {
 
     public void setHouseFlatNumber(String houseFlatNumber) {
         this.apartmentSuite = houseFlatNumber;
+    }
+
+    public String getLandmark() {
+        return landmark;
+    }
+
+    public void setLandmark(String landmark) {
+        this.landmark = landmark;
     }
 
     public String getCity() {

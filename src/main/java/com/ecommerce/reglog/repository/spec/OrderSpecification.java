@@ -52,7 +52,9 @@ public class OrderSpecification {
 
             // Search query across Order Number, Product Name, Brand
             if (req.getQuery() != null && !req.getQuery().trim().isEmpty()) {
-                query.distinct(true);
+                if (Long.class != query.getResultType() && long.class != query.getResultType()) {
+                    query.distinct(true);
+                }
                 String pattern = "%" + req.getQuery().trim().toLowerCase() + "%";
                 Predicate orderNumberMatch = cb.like(cb.lower(root.get("orderNumber")), pattern);
 

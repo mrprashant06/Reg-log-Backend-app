@@ -10,6 +10,7 @@ public class CategoryResponse {
     private String description;
     private String imageUrl;
     private Integer displayOrder;
+    private String gender;
     private Boolean isActive;
     private long productCount;
 
@@ -23,6 +24,7 @@ public class CategoryResponse {
         res.setDescription(category.getDescription());
         res.setImageUrl(category.getImageUrl());
         res.setDisplayOrder(category.getDisplayOrder());
+        res.setGender(category.getGender() != null ? category.getGender().name() : "UNISEX");
         res.setIsActive(category.getIsActive());
         res.setProductCount(category.getProducts() != null ? category.getProducts().size() : 0);
         return res;
@@ -90,5 +92,13 @@ public class CategoryResponse {
 
     public void setProductCount(long productCount) {
         this.productCount = productCount;
+    }
+
+    public String getGender() {
+        return gender;
+    }
+
+    public void setGender(String gender) {
+        this.gender = gender;
     }
 }

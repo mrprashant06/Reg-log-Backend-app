@@ -7,29 +7,90 @@ server:
 spring:
   application:
     name: reglog-backend
+  config:
+    import: optional:file:.env[.properties],optional:file:../.env[.properties]
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:mysql}
   sql:
     init:
       mode: always
       continue-on-error: true
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: ${MAIL_SMTP_AUTH:true}
+          starttls:
+            enable: ${MAIL_STARTTLS_ENABLE:true}
+          connectiontimeout: 8000
+          timeout: 8000
+          writetimeout: 8000
+  thymeleaf:
+    prefix: classpath:/templates/
+    suffix: .html
+    mode: HTML
+    encoding: UTF-8
+    cache: false
+
+# Customer Notifications (Email SMTP + Meta WhatsApp Cloud API)
+notification:
+  store-name: ${STORE_NAME:VASTRA}
+  support-email: ${SUPPORT_EMAIL:concierge@vastra-atelier.com}
+  support-phone: ${SUPPORT_PHONE:+91 80 4920 1800}
+  tracking-base-url: ${FRONTEND_URL:http://localhost:5173}
+  refund-timeline-policy: ${PAYU_REFUND_TIMELINE:}
+  email:
+    enabled: ${NOTIFICATION_EMAIL_ENABLED:true}
+    from-address: ${MAIL_FROM_ADDRESS:${MAIL_USERNAME:concierge@vastra-atelier.com}}
+    from-name: ${MAIL_FROM_NAME:VASTRA Atelier}
+  whatsapp:
+    enabled: ${WHATSAPP_ENABLED:false}
+    api-version: ${WHATSAPP_API_VERSION:v20.0}
+    base-url: ${WHATSAPP_API_BASE_URL:https://graph.facebook.com}
+    phone-number-id: ${WHATSAPP_PHONE_NUMBER_ID:}
+    access-token: ${WHATSAPP_ACCESS_TOKEN:}
+    default-country-code: ${WHATSAPP_DEFAULT_COUNTRY_CODE:91}
+    template-order-confirm: ${WHATSAPP_TEMPLATE_ORDER_CONFIRM:order_confirmation}
+    template-order-shipped: ${WHATSAPP_TEMPLATE_ORDER_SHIPPED:order_shipped}
+    template-order-out-for-delivery: ${WHATSAPP_TEMPLATE_ORDER_OUT_FOR_DELIVERY:order_out_for_delivery}
+    template-order-delivered: ${WHATSAPP_TEMPLATE_ORDER_DELIVERED:order_delivered}
+    template-order-cancel: ${WHATSAPP_TEMPLATE_ORDER_CANCEL:order_cancellation}
+    template-otp: ${WHATSAPP_TEMPLATE_OTP:otp_verification}
+    otp-mode: ${WHATSAPP_OTP_MODE:template}
+    template-language: ${WHATSAPP_TEMPLATE_LANGUAGE:en}
+  retry:
+    max-attempts: ${NOTIFICATION_MAX_RETRY:3}
+    initial-delay-seconds: ${NOTIFICATION_RETRY_DELAY_SECONDS:15}
 
 # Security / JWT Configuration
 app:
   jwt:
-    # 256-bit+ secure base64/hex secret for HMAC-SHA256
-    secret: "404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970"
+    # 256-bit+ secure base64/hex secret supplied via APP_JWT_SECRET in .env
+    secret: ${APP_JWT_SECRET:local-dev-only-jwt-secret-override-via-env-256bit}
     expiration-ms: 86400000 # 24 hours
     reset-token-expiration-ms: 900000 # 15 minutes
+  admin:
+    default-password: ${ADMIN_DEFAULT_PASSWORD:}
   client:
-    frontend-url: ${FRONTEND_URL:http://localhost:3000}
+    frontend-url: ${FRONTEND_URL:http://localhost:5173}
   cors:
     allowed-origins: ${ALLOWED_ORIGINS:http://localhost:3000,http://localhost:5173,http://localhost:4200}
 
-# Razorpay Payment Gateway Configuration
-razorpay:
-  key-id: ${RAZORPAY_KEY_ID:rzp_test_51gXFp8hL5n0s1}
-  key-secret: ${RAZORPAY_KEY_SECRET:testsecretkey1234567890}
+# PayU Payment Gateway Configuration
+payu:
+  mode: ${PAYU_MODE:test}
+  merchant-key: ${PAYU_MERCHANT_KEY:gtKFFx}
+  merchant-salt: ${PAYU_MERCHANT_SALT:4R38IvwiV57FwVpsgOvTXBdLE4tHUXFW}
+  payment-url: ${PAYU_PAYMENT_URL:https://test.payu.in/_payment}
+  success-url: ${PAYU_SUCCESS_URL:http://localhost:8080/api/payments/payu/response}
+  failure-url: ${PAYU_FAILURE_URL:http://localhost:8080/api/payments/payu/response}
+  frontend-success-url: ${PAYU_FRONTEND_SUCCESS_URL:http://localhost:5173/payment/success}
+  frontend-failure-url: ${PAYU_FRONTEND_FAILURE_URL:http://localhost:5173/payment/failure}
+  webhook-url: ${PAYU_WEBHOOK_URL:http://localhost:8080/api/payments/payu/webhook}
   currency: INR
 
 # Springdoc OpenAPI / Swagger UI
@@ -40,3 +101,12 @@ springdoc:
     path: /swagger-ui.html
     tags-sorter: alpha
     operations-sorter: method
+
+# VASTRA AI Concierge (Hugging Face Inference Router / Local Exported GGUF)
+ai:
+  chat:
+    enabled: ${AI_CHAT_ENABLED:true}
+    provider-url: ${AI_PROVIDER_URL:https://router.huggingface.co/v1/chat/completions}
+    model-name: ${AI_MODEL_NAME:Qwen/Qwen2.5-3B-Instruct}
+    api-key: ${AI_API_KEY:}
+    timeout-seconds: ${AI_TIMEOUT_SECONDS:20}

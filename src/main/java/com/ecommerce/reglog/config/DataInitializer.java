@@ -22,37 +22,46 @@ public class DataInitializer implements CommandLineRunner {
     private final ProductRepository productRepository;
     private final ProductImageRepository imageRepository;
     private final ProductVariantRepository variantRepository;
+    private final FashionCatalogSeeder fashionCatalogSeeder;
 
     public DataInitializer(CategoryRepository categoryRepository,
                            ProductRepository productRepository,
                            ProductImageRepository imageRepository,
-                           ProductVariantRepository variantRepository) {
+                           ProductVariantRepository variantRepository,
+                           FashionCatalogSeeder fashionCatalogSeeder) {
         this.categoryRepository = categoryRepository;
         this.productRepository = productRepository;
         this.imageRepository = imageRepository;
         this.variantRepository = variantRepository;
+        this.fashionCatalogSeeder = fashionCatalogSeeder;
     }
 
     @Override
-    @Transactional
     public void run(String... args) {
-        if (categoryRepository.count() > 0 && productRepository.count() >= 10) {
-            logger.info("Database already seeded with categories and products.");
-            return;
+        if (categoryRepository.count() == 0 || productRepository.count() < 10) {
+            logger.info("Seeding database with e-commerce categories and products...");
+            seedBaseData();
         }
 
-        logger.info("Seeding database with e-commerce categories and products...");
+        try {
+            fashionCatalogSeeder.seedFashionCatalog();
+        } catch (Exception e) {
+            logger.error("Error during fashion catalog seeding: {}", e.getMessage(), e);
+        }
+    }
 
+    @Transactional
+    protected void seedBaseData() {
         // 1. Seed Categories
         Map<String, Category> categories = new LinkedHashMap<>();
 
         createOrGetCategory(categories, "Men's Fashion", "mens-fashion",
                 "Trendy menswear, classic suits, denim, activewear and luxury essentials.",
-                "https://images.unsplash.com/photo-1617137984095-74e4e5e3613f?q=80&w=800&auto=format&fit=crop", 1);
+                "https://images.unsplash.com/photo-1617137984095-74e4e5e3613f?q=80&w=800&auto=format&fit=crop", 1, Gender.MEN);
 
         createOrGetCategory(categories, "Women's Fashion", "womens-fashion",
                 "Elegant dresses, western attire, ethnic wear and premium silhouettes.",
-                "https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=800&auto=format&fit=crop", 2);
+                "https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=800&auto=format&fit=crop", 2, Gender.WOMEN);
 
         createOrGetCategory(categories, "Electronics", "electronics",
                 "High-performance laptops, noise-canceling headphones, smart devices & sound systems.",
@@ -92,8 +101,12 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     private void createOrGetCategory(Map<String, Category> map, String name, String slug, String desc, String img, int order) {
+        createOrGetCategory(map, name, slug, desc, img, order, Gender.UNISEX);
+    }
+
+    private void createOrGetCategory(Map<String, Category> map, String name, String slug, String desc, String img, int order, Gender gender) {
         Category cat = categoryRepository.findBySlug(slug).orElseGet(() -> {
-            Category c = new Category(name, slug, desc, img, order);
+            Category c = new Category(name, slug, desc, img, order, gender);
             return categoryRepository.save(c);
         });
         map.put(slug, cat);
@@ -283,7 +296,7 @@ public class DataInitializer implements CommandLineRunner {
                 1120,
                 true,
                 List.of(
-                        "https://images.unsplash.com/photo-1592750475338-74b7b21085ab?q=80&w=800&auto=format&fit=crop"
+                        "https://live.staticflickr.com/1699/24217686692_c8f292f3c1_b.jpg"
                 ),
                 List.of(
                         new VariantDef("256GB", "Natural Titanium", "#9ca3af", 15),
@@ -424,7 +437,7 @@ public class DataInitializer implements CommandLineRunner {
                 198,
                 true,
                 List.of(
-                        "https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?q=80&w=800&auto=format&fit=crop"
+                        "https://live.staticflickr.com/3382/3224681540_bbe1c585d8_b.jpg"
                 ),
                 List.of(
                         new VariantDef("Standard", "Liquorice Black", "#000000", 15),

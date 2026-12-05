@@ -6,6 +6,7 @@ import java.util.List;
 
 public interface CategoryService {
     List<CategoryResponse> getAllActiveCategories();
+    List<CategoryResponse> getCategoriesByGender(String gender);
     CategoryResponse getCategoryById(Long id);
     CategoryResponse getCategoryBySlug(String slug);
     CategoryResponse createCategory(CategoryDto dto);

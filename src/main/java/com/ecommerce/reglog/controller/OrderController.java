@@ -14,6 +14,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -89,8 +90,9 @@ public class OrderController {
     public ResponseEntity<ApiResponse<OrderResponse>> cancelOrder(
             @AuthenticationPrincipal UserPrincipal principal,
             @PathVariable Long orderId,
-            @Valid @RequestBody OrderCancelRequest request) {
-        OrderResponse order = orderService.cancelOrder(principal.getId(), orderId, request);
+            @RequestBody(required = false) OrderCancelRequest request) {
+        OrderCancelRequest cancelReq = (request != null) ? request : new OrderCancelRequest("Customer requested cancellation");
+        OrderResponse order = orderService.cancelOrder(principal.getId(), orderId, cancelReq);
         return ResponseEntity.ok(ApiResponse.success("Order cancelled successfully", order));
     }
 
@@ -99,8 +101,28 @@ public class OrderController {
     public ResponseEntity<ApiResponse<OrderResponse>> requestReturn(
             @AuthenticationPrincipal UserPrincipal principal,
             @PathVariable Long orderId,
-            @Valid @RequestBody OrderReturnRequest request) {
-        OrderResponse order = orderService.requestReturn(principal.getId(), orderId, request);
+            @RequestBody(required = false) OrderReturnRequest request) {
+        OrderReturnRequest returnReq = (request != null) ? request : new OrderReturnRequest();
+        OrderResponse order = orderService.requestReturn(principal.getId(), orderId, returnReq);
         return ResponseEntity.ok(ApiResponse.success("Return request submitted successfully", order));
+    }
+
+    @DeleteMapping("/{orderId}")
+    @Operation(summary = "Delete Order (Disabled for Customers)", description = "Customers cannot permanently delete order history or alter placed quantities; use cancel instead.")
+    public ResponseEntity<ApiResponse<Void>> deleteOrder(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable Long orderId) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(ApiResponse.error("Customers cannot delete orders. Please use the Cancel Order option instead."));
+    }
+
+    @DeleteMapping("/{orderId}/items/{itemId}")
+    @Operation(summary = "Remove Order Item (Disabled for Customers)", description = "Customers cannot delete items or alter placed order quantities; use cancel instead.")
+    public ResponseEntity<ApiResponse<OrderResponse>> deleteOrderItem(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable Long orderId,
+            @PathVariable Long itemId) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(ApiResponse.error("Customers cannot modify order items or quantities. Please use the Cancel Order option instead."));
     }
 }

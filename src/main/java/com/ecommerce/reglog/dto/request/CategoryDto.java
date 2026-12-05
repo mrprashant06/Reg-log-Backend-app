@@ -18,6 +18,8 @@ public class CategoryDto {
 
     private Integer displayOrder = 0;
 
+    private String gender;
+
     private Boolean isActive = true;
 
     public CategoryDto() {}
@@ -60,6 +62,14 @@ public class CategoryDto {
 
     public void setDisplayOrder(Integer displayOrder) {
         this.displayOrder = displayOrder;
+    }
+
+    public String getGender() {
+        return gender;
+    }
+
+    public void setGender(String gender) {
+        this.gender = gender;
     }
 
     public Boolean getIsActive() {

@@ -60,10 +60,7 @@ public class ProductSpecification {
             if (req.getGender() != null && !req.getGender().isBlank() && !"ALL".equalsIgnoreCase(req.getGender())) {
                 try {
                     Gender g = Gender.valueOf(req.getGender().trim().toUpperCase());
-                    predicates.add(cb.or(
-                            cb.equal(root.get("gender"), g),
-                            cb.equal(root.get("gender"), Gender.UNISEX)
-                    ));
+                    predicates.add(cb.equal(root.get("gender"), g));
                 } catch (Exception ignored) {}
             }
 

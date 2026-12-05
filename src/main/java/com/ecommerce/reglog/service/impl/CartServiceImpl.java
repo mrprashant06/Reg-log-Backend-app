@@ -125,7 +125,11 @@ public class CartServiceImpl implements CartService {
         }
 
         if (request.getQuantity() <= 0) {
+            if (cart.getItems() != null) {
+                cart.getItems().removeIf(ci -> ci.getId().equals(itemId));
+            }
             cartItemRepository.delete(item);
+            cartItemRepository.flush();
         } else {
             int maxStock = item.getProduct().getAvailableStock();
             if (item.getVariant() != null && item.getVariant().getStockQuantity() != null) {
@@ -136,10 +140,10 @@ public class CartServiceImpl implements CartService {
             }
             item.setQuantity(request.getQuantity());
             cartItemRepository.save(item);
+            cartItemRepository.flush();
         }
 
-        Cart updatedCart = cartRepository.findById(cart.getId()).orElse(cart);
-        return buildCartResponse(updatedCart);
+        return buildCartResponse(cart);
     }
 
     @Override
@@ -154,17 +158,24 @@ public class CartServiceImpl implements CartService {
             throw new BadRequestException("Cart item does not belong to the user's cart");
         }
 
+        if (cart.getItems() != null) {
+            cart.getItems().removeIf(ci -> ci.getId().equals(itemId));
+        }
         cartItemRepository.delete(item);
+        cartItemRepository.flush();
 
-        Cart updatedCart = cartRepository.findById(cart.getId()).orElse(cart);
-        return buildCartResponse(updatedCart);
+        return buildCartResponse(cart);
     }
 
     @Override
     @Transactional
     public void clearCart(Long userId) {
         Cart cart = getOrCreateCart(userId);
+        if (cart.getItems() != null) {
+            cart.getItems().clear();
+        }
         cartItemRepository.deleteByCartId(cart.getId());
+        cartItemRepository.flush();
     }
 
     private CartResponse buildCartResponse(Cart cart) {

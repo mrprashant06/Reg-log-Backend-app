@@ -11,5 +11,8 @@ public interface OrderService {
     OrderResponse getOrderById(Long userId, Long orderId);
     OrderResponse getOrderByOrderNumber(Long userId, String orderNumber);
     OrderResponse cancelOrder(Long userId, Long orderId, OrderCancelRequest request);
+    void adminCancelOrder(Long orderId, String reason);
     OrderResponse requestReturn(Long userId, Long orderId, OrderReturnRequest request);
+    void deleteOrder(Long userId, Long orderId);
+    OrderResponse deleteOrderItem(Long userId, Long orderId, Long itemId);
 }

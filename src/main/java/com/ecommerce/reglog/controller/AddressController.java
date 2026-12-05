@@ -5,6 +5,7 @@ import com.ecommerce.reglog.dto.response.AddressResponse;
 import com.ecommerce.reglog.dto.response.ApiResponse;
 import com.ecommerce.reglog.security.UserPrincipal;
 import com.ecommerce.reglog.service.AddressService;
+import com.ecommerce.reglog.service.impl.PincodeLookupService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -14,6 +15,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/addresses")
@@ -22,9 +24,20 @@ import java.util.List;
 public class AddressController {
 
     private final AddressService addressService;
+    private final PincodeLookupService pincodeLookupService;
 
-    public AddressController(AddressService addressService) {
+    public AddressController(AddressService addressService, PincodeLookupService pincodeLookupService) {
         this.addressService = addressService;
+        this.pincodeLookupService = pincodeLookupService;
+    }
+
+    @GetMapping("/pincode/{pincode}")
+    @Operation(summary = "Lookup Indian Pincode", description = "Auto-fetches city and state for a 6-digit Indian PIN code.")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> lookupPincode(@PathVariable String pincode) {
+        return ResponseEntity.ok(ApiResponse.success(
+                "Pincode location resolved",
+                pincodeLookupService.lookupPincode(pincode)
+        ));
     }
 
     @GetMapping

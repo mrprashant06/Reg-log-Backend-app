@@ -16,3 +16,9 @@ spring:
       hibernate:
         format_sql: true
     defer-datasource-initialization: true
+
+app:
+  jwt:
+    secret: dev-profile-hmac-256bit-test-secret-do-not-use-in-prod
+  admin:
+    default-password: AdminPassword123!

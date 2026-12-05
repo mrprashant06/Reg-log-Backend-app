@@ -40,6 +40,12 @@ public class User {
     @Column(name = "is_phone_verified", nullable = false)
     private Boolean isPhoneVerified = false;
 
+    @Column(name = "whatsapp_order_updates_opt_in", nullable = false)
+    private Boolean whatsappOrderUpdatesOptIn = true;
+
+    @Column(name = "whatsapp_marketing_opt_in", nullable = false)
+    private Boolean whatsappMarketingOptIn = false;
+
     @Column(name = "role", nullable = false, length = 20)
     private String role = "ROLE_CUSTOMER";
 
@@ -92,6 +98,12 @@ public class User {
         }
         if (this.isPhoneVerified == null) {
             this.isPhoneVerified = false;
+        }
+        if (this.whatsappOrderUpdatesOptIn == null) {
+            this.whatsappOrderUpdatesOptIn = true;
+        }
+        if (this.whatsappMarketingOptIn == null) {
+            this.whatsappMarketingOptIn = false;
         }
         if (this.authPreference == null) {
             this.authPreference = "PASSWORD";
@@ -166,6 +178,22 @@ public class User {
 
     public void setIsPhoneVerified(Boolean isPhoneVerified) {
         this.isPhoneVerified = isPhoneVerified;
+    }
+
+    public Boolean getWhatsappOrderUpdatesOptIn() {
+        return whatsappOrderUpdatesOptIn == null || whatsappOrderUpdatesOptIn;
+    }
+
+    public void setWhatsappOrderUpdatesOptIn(Boolean whatsappOrderUpdatesOptIn) {
+        this.whatsappOrderUpdatesOptIn = whatsappOrderUpdatesOptIn;
+    }
+
+    public Boolean getWhatsappMarketingOptIn() {
+        return Boolean.TRUE.equals(whatsappMarketingOptIn);
+    }
+
+    public void setWhatsappMarketingOptIn(Boolean whatsappMarketingOptIn) {
+        this.whatsappMarketingOptIn = whatsappMarketingOptIn;
     }
 
     public String getRole() {

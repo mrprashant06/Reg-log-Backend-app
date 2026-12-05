@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title th:text="${subject}">Order Status Update</title>
+</head>
+<body style="margin:0;padding:0;background-color:#F5F5F4;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;color:#111111;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#F5F5F4;padding:32px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="640" cellspacing="0" cellpadding="0" style="max-width:640px;width:100%;background-color:#FFFFFF;border:1px solid #E5E5E5;">
+          <!-- Brand Header -->
+          <tr>
+            <td style="padding:28px 32px;background-color:#111111;color:#FFFFFF;text-align:center;">
+              <div style="font-size:22px;letter-spacing:0.28em;font-weight:700;" th:text="${storeName}">VASTRA</div>
+              <div style="font-size:10px;letter-spacing:0.22em;text-transform:uppercase;color:#A1A1AA;margin-top:6px;">
+                ORDER FULFILLMENT &amp; DELIVERY UPDATE
+              </div>
+            </td>
+          </tr>
+
+          <!-- Hero Status Banner -->
+          <tr>
+            <td style="padding:32px 32px 20px 32px;border-bottom:1px solid #EAEAEA;">
+              <div th:style="'display:inline-block;padding:5px 12px;background-color:' + ${badgeBgColor} + ';color:' + ${badgeTextColor} + ';font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;'"
+                   th:text="${statusBadgeText}">
+                ORDER SHIPPED
+              </div>
+              <h1 style="margin:14px 0 8px 0;font-size:24px;font-weight:400;letter-spacing:0.02em;color:#111111;">
+                Hello <span th:text="${customerName}">Customer</span>,
+              </h1>
+              <p style="margin:0;font-size:14px;line-height:1.65;color:#52525B;" th:text="${leadMessage}">
+                Your order status has been updated.
+              </p>
+            </td>
+          </tr>
+
+          <!-- Summary Metadata -->
+          <tr>
+            <td style="padding:20px 32px;background-color:#FAFAFA;border-bottom:1px solid #EAEAEA;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="font-size:13px;">
+                <tr>
+                  <td style="padding:4px 0;color:#71717A;">Order ID</td>
+                  <td align="right" style="padding:4px 0;font-weight:700;color:#111111;">#<span th:text="${orderNumber}">VASTRA-20261202-0001</span></td>
+                </tr>
+                <tr>
+                  <td style="padding:4px 0;color:#71717A;">Current Status</td>
+                  <td align="right" style="padding:4px 0;font-weight:700;color:#111111;" th:text="${statusLabel}">Shipped</td>
+                </tr>
+                <tr>
+                  <td style="padding:4px 0;color:#71717A;">Updated On</td>
+                  <td align="right" style="padding:4px 0;color:#111111;" th:text="${statusUpdatedAt}">02 Dec 2026</td>
+                </tr>
+                <tr>
+                  <td style="padding:4px 0;color:#71717A;">Payment Method</td>
+                  <td align="right" style="padding:4px 0;font-weight:600;color:#111111;" th:text="${paymentMethodLabel}">Cash on Delivery</td>
+                </tr>
+                <tr>
+                  <td style="padding:4px 0;color:#71717A;">Payment Status</td>
+                  <td align="right" style="padding:4px 0;font-weight:600;" th:styleappend="${paymentStatus == 'Paid'} ? 'color:#047857;' : 'color:#B45309;'" th:text="${paymentStatus}">Pending</td>
+                </tr>
+                <tr th:if="${estimatedDelivery != null and !#strings.isEmpty(estimatedDelivery)}">
+                  <td style="padding:4px 0;color:#71717A;">Estimated Delivery</td>
+                  <td align="right" style="padding:4px 0;color:#111111;" th:text="${estimatedDelivery}">2-4 business days</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Line Items -->
+          <tr>
+            <td style="padding:24px 32px 12px 32px;">
+              <div style="font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#71717A;margin-bottom:14px;">
+                GARMENTS IN THIS SHIPMENT
+              </div>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                <tr th:each="item : ${items}" style="border-bottom:1px solid #F4F4F5;">
+                  <td width="64" style="padding:12px 12px 12px 0;vertical-align:top;">
+                    <img th:if="${item.safeImageUrl != null}" th:src="${item.safeImageUrl}" th:alt="${item.name}" width="56" height="72" style="display:block;object-fit:cover;border:1px solid #E5E5E5;background-color:#F4F4F5;" />
+                  </td>
+                  <td style="padding:12px 8px 12px 0;vertical-align:top;">
+                    <div style="font-size:14px;font-weight:600;color:#111111;" th:text="${item.name}">Garment</div>
+                    <div style="font-size:12px;color:#71717A;margin-top:4px;">
+                      <span th:if="${item.size != null}">Size: <span th:text="${item.size}">M</span></span>
+                      <span th:if="${item.color != null}"> · Colour: <span th:text="${item.color}">Black</span></span>
+                      <span> · Qty: <span th:text="${item.quantity}">1</span></span>
+                    </div>
+                  </td>
+                  <td align="right" style="padding:12px 0;vertical-align:top;white-space:nowrap;">
+                    <div style="font-size:14px;font-weight:600;color:#111111;" th:text="${item.lineTotalFormatted}">₹1,299</div>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Order Total -->
+          <tr>
+            <td style="padding:14px 32px 24px 32px;border-bottom:1px solid #EAEAEA;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="font-size:14px;border-top:1px solid #111111;padding-top:12px;">
+                <tr>
+                  <td style="padding:4px 0;font-weight:700;color:#111111;">Total Order Amount</td>
+                  <td align="right" style="padding:4px 0;font-size:16px;font-weight:700;color:#111111;" th:text="${totalFormatted}">₹1,299</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Delivery Address & Track CTA -->
+          <tr>
+            <td style="padding:24px 32px;">
+              <div style="font-size:11px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:#71717A;margin-bottom:8px;">
+                DELIVERY ADDRESS
+              </div>
+              <p style="margin:0 0 24px 0;font-size:13px;line-height:1.65;color:#27272A;" th:text="${deliveryAddress}">
+                Address
+              </p>
+
+              <div th:if="${trackingUrl != null and !#strings.isEmpty(trackingUrl)}" style="text-align:center;margin:24px 0 8px 0;">
+                <a th:href="${trackingUrl}"
+                   style="display:inline-block;padding:14px 34px;background-color:#111111;color:#FFFFFF;text-decoration:none;font-size:12px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;"
+                   th:text="${ctaLabel}">
+                  Track Your Order
+                </a>
+              </div>
+            </td>
+          </tr>
+
+          <!-- Support Footer -->
+          <tr>
+            <td style="padding:20px 32px;background-color:#FAFAFA;border-top:1px solid #EAEAEA;text-align:center;font-size:12px;color:#71717A;line-height:1.6;">
+              Need assistance? Contact <strong th:text="${storeName}">VASTRA</strong> Customer Concierge at
+              <a th:href="'mailto:' + ${supportEmail}" style="color:#111111;" th:text="${supportEmail}">concierge@vastra-atelier.com</a>
+              <span th:if="${supportPhone != null and !#strings.isEmpty(supportPhone)}"> · <span th:text="${supportPhone}">+91 80 4920 1800</span></span>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

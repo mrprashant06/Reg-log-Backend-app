@@ -2,6 +2,7 @@ package com.ecommerce.reglog.service.impl;
 
 import com.ecommerce.reglog.dto.response.ProductSummaryResponse;
 import com.ecommerce.reglog.entity.*;
+import com.ecommerce.reglog.enums.Gender;
 import com.ecommerce.reglog.repository.*;
 import com.ecommerce.reglog.service.RecommendationService;
 import org.springframework.stereotype.Service;
@@ -111,20 +112,36 @@ public class RecommendationServiceImpl implements RecommendationService {
     @Transactional(readOnly = true)
     public List<ProductSummaryResponse> getRecommendationsForProduct(Long productId, Long userId, int limit) {
         Set<Product> result = new LinkedHashSet<>();
-        productRepository.findById(productId).ifPresent(p -> {
-            // Same category
+        Optional<Product> currentOpt = productRepository.findById(productId);
+        currentOpt.ifPresent(p -> {
+            boolean strictGender = p.getGender() == Gender.MEN || p.getGender() == Gender.WOMEN;
+            // Same category (and same gender when MEN/WOMEN)
             if (p.getCategory() != null) {
-                result.addAll(productRepository.findTop8ByCategoryIdAndIdNotAndIsActiveTrue(
-                        p.getCategory().getId(), p.getId()));
+                List<Product> sameCat = strictGender
+                        ? productRepository.findTop8ByCategoryIdAndGenderAndIdNotAndIsActiveTrue(
+                                p.getCategory().getId(), p.getGender(), p.getId())
+                        : productRepository.findTop8ByCategoryIdAndIdNotAndIsActiveTrue(
+                                p.getCategory().getId(), p.getId());
+                result.addAll(sameCat);
             }
-            // Same brand
+            // Same brand (strictly matching gender when MEN/WOMEN so Men's never shows Women's)
             if (result.size() < limit && p.getBrand() != null) {
-                result.addAll(productRepository.findTop8ByBrandIgnoreCaseAndIdNotAndIsActiveTrue(
-                        p.getBrand(), p.getId()));
+                List<Product> sameBrand = strictGender
+                        ? productRepository.findTop8ByBrandIgnoreCaseAndGenderAndIdNotAndIsActiveTrue(
+                                p.getBrand(), p.getGender(), p.getId())
+                        : productRepository.findTop8ByBrandIgnoreCaseAndIdNotAndIsActiveTrue(
+                                p.getBrand(), p.getId());
+                result.addAll(sameBrand);
+            }
+            // Gender-matched featured fallback
+            if (result.size() < limit && strictGender) {
+                result.addAll(productRepository.findTop8ByGenderAndIdNotAndIsActiveTrueOrderByIsFeaturedDescCreatedAtDesc(
+                        p.getGender(), p.getId()));
             }
         });
 
-        if (result.size() < limit) {
+        if (result.size() < limit && (currentOpt.isEmpty()
+                || (currentOpt.get().getGender() != Gender.MEN && currentOpt.get().getGender() != Gender.WOMEN))) {
             result.addAll(productRepository.findTop8ByIsFeaturedTrueAndIsActiveTrueOrderByCreatedAtDesc());
         }
 

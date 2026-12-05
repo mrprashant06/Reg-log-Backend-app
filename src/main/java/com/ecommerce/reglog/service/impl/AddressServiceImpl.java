@@ -5,10 +5,12 @@ import com.ecommerce.reglog.dto.response.AddressResponse;
 import com.ecommerce.reglog.entity.Address;
 import com.ecommerce.reglog.entity.User;
 import com.ecommerce.reglog.enums.AddressType;
+import com.ecommerce.reglog.exception.BadRequestException;
 import com.ecommerce.reglog.exception.ResourceNotFoundException;
 import com.ecommerce.reglog.repository.AddressRepository;
 import com.ecommerce.reglog.repository.UserRepository;
 import com.ecommerce.reglog.service.AddressService;
+import com.ecommerce.reglog.util.ValidationUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,7 +32,7 @@ public class AddressServiceImpl implements AddressService {
     @Override
     @Transactional(readOnly = true)
     public List<AddressResponse> getUserAddresses(Long userId) {
-        return addressRepository.findByUserId(userId).stream()
+        return addressRepository.findByUserIdOrderByIsDefaultDescIdDesc(userId).stream()
                 .map(AddressResponse::fromEntity)
                 .collect(Collectors.toList());
     }
@@ -51,16 +53,23 @@ public class AddressServiceImpl implements AddressService {
 
         List<Address> existing = addressRepository.findByUserId(userId);
 
+        String rawMobile = request.getMobileNumber() != null && !request.getMobileNumber().isBlank()
+                ? request.getMobileNumber().trim()
+                : user.getPhone();
+        String normalizedMobile = requireNormalizedMobile(rawMobile);
+        String normalizedPincode = requireValidPincode(request.getPostalCode());
+
         Address address = new Address();
         address.setUser(user);
         address.setFullName(request.getFullName() != null && !request.getFullName().isBlank() ? request.getFullName().trim() : user.getFullName());
-        address.setMobileNumber(request.getMobileNumber() != null && !request.getMobileNumber().isBlank() ? request.getMobileNumber().trim() : user.getPhone());
+        address.setMobileNumber(normalizedMobile);
         address.setAddressType(request.getAddressType() != null ? request.getAddressType() : AddressType.HOME);
         address.setStreetAddress(request.getStreetAddress().trim());
         address.setApartmentSuite(request.getApartmentSuite());
+        address.setLandmark(request.getLandmark() != null ? request.getLandmark().trim() : null);
         address.setCity(request.getCity().trim());
         address.setState(request.getState().trim());
-        address.setPostalCode(request.getPostalCode().trim());
+        address.setPostalCode(normalizedPincode);
         address.setCountry(request.getCountry() != null && !request.getCountry().isBlank() ? request.getCountry().trim() : "India");
 
         if (request.isDefault() || existing.isEmpty()) {
@@ -84,13 +93,18 @@ public class AddressServiceImpl implements AddressService {
                 .orElseThrow(() -> new ResourceNotFoundException("Address", "id", addressId));
 
         if (request.getFullName() != null) address.setFullName(request.getFullName().trim());
-        if (request.getMobileNumber() != null) address.setMobileNumber(request.getMobileNumber().trim());
+        if (request.getMobileNumber() != null) {
+            address.setMobileNumber(requireNormalizedMobile(request.getMobileNumber()));
+        }
         if (request.getAddressType() != null) address.setAddressType(request.getAddressType());
         if (request.getStreetAddress() != null) address.setStreetAddress(request.getStreetAddress().trim());
         if (request.getApartmentSuite() != null) address.setApartmentSuite(request.getApartmentSuite().trim());
+        if (request.getLandmark() != null) address.setLandmark(request.getLandmark().trim());
         if (request.getCity() != null) address.setCity(request.getCity().trim());
         if (request.getState() != null) address.setState(request.getState().trim());
-        if (request.getPostalCode() != null) address.setPostalCode(request.getPostalCode().trim());
+        if (request.getPostalCode() != null) {
+            address.setPostalCode(requireValidPincode(request.getPostalCode()));
+        }
         if (request.getCountry() != null) address.setCountry(request.getCountry().trim());
 
         if (request.isDefault()) {
@@ -126,5 +140,21 @@ public class AddressServiceImpl implements AddressService {
             a.setDefault(a.getId().equals(target.getId()));
         }
         addressRepository.saveAll(all);
+    }
+
+    private String requireNormalizedMobile(String rawPhone) {
+        String normalized = ValidationUtils.normalizeIndianMobile(rawPhone);
+        if (normalized == null) {
+            throw new BadRequestException("Mobile number must be exactly 10 digits (+91 country code)");
+        }
+        return normalized;
+    }
+
+    private String requireValidPincode(String rawPincode) {
+        String trimmed = rawPincode != null ? rawPincode.trim() : "";
+        if (!ValidationUtils.isValidIndianPincode(trimmed)) {
+            throw new BadRequestException("Pincode must be a valid 6-digit postal code");
+        }
+        return trimmed;
     }
 }

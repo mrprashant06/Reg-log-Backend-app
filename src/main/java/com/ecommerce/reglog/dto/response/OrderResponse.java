@@ -24,6 +24,7 @@ public class OrderResponse {
     private String shippingMobileNumber;
     private String shippingStreetAddress;
     private String shippingApartmentSuite;
+    private String shippingLandmark;
     private String shippingCity;
     private String shippingState;
     private String shippingPostalCode;
@@ -31,6 +32,9 @@ public class OrderResponse {
     private String shippingAddressType;
     private String estimatedDeliveryInfo;
     private String cancellationReason;
+    private Instant cancelledAt;
+    private String refundStatus;
+    private BigDecimal refundAmount;
     private String returnReason;
     private Instant createdAt;
     private Instant updatedAt;
@@ -55,6 +59,7 @@ public class OrderResponse {
         res.setShippingMobileNumber(o.getShippingMobileNumber());
         res.setShippingStreetAddress(o.getShippingStreetAddress());
         res.setShippingApartmentSuite(o.getShippingApartmentSuite());
+        res.setShippingLandmark(o.getShippingLandmark());
         res.setShippingCity(o.getShippingCity());
         res.setShippingState(o.getShippingState());
         res.setShippingPostalCode(o.getShippingPostalCode());
@@ -62,6 +67,9 @@ public class OrderResponse {
         res.setShippingAddressType(o.getShippingAddressType());
         res.setEstimatedDeliveryInfo(o.getEstimatedDeliveryInfo());
         res.setCancellationReason(o.getCancellationReason());
+        res.setCancelledAt(o.getCancelledAt());
+        res.setRefundStatus(o.getRefundStatus());
+        res.setRefundAmount(o.getRefundAmount());
         res.setReturnReason(o.getReturnReason());
         res.setCreatedAt(o.getCreatedAt());
         res.setUpdatedAt(o.getUpdatedAt());
@@ -97,6 +105,14 @@ public class OrderResponse {
 
     public void setOrderStatus(String orderStatus) {
         this.orderStatus = orderStatus;
+    }
+
+    public String getStatus() {
+        return orderStatus;
+    }
+
+    public void setStatus(String status) {
+        this.orderStatus = status;
     }
 
     public BigDecimal getSubtotal() {
@@ -179,6 +195,14 @@ public class OrderResponse {
         this.shippingApartmentSuite = shippingApartmentSuite;
     }
 
+    public String getShippingLandmark() {
+        return shippingLandmark;
+    }
+
+    public void setShippingLandmark(String shippingLandmark) {
+        this.shippingLandmark = shippingLandmark;
+    }
+
     public String getShippingCity() {
         return shippingCity;
     }
@@ -233,6 +257,30 @@ public class OrderResponse {
 
     public void setCancellationReason(String cancellationReason) {
         this.cancellationReason = cancellationReason;
+    }
+
+    public Instant getCancelledAt() {
+        return cancelledAt;
+    }
+
+    public void setCancelledAt(Instant cancelledAt) {
+        this.cancelledAt = cancelledAt;
+    }
+
+    public String getRefundStatus() {
+        return refundStatus;
+    }
+
+    public void setRefundStatus(String refundStatus) {
+        this.refundStatus = refundStatus;
+    }
+
+    public BigDecimal getRefundAmount() {
+        return refundAmount;
+    }
+
+    public void setRefundAmount(BigDecimal refundAmount) {
+        this.refundAmount = refundAmount;
     }
 
     public String getReturnReason() {

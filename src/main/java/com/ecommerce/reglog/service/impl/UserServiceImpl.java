@@ -2,6 +2,7 @@ package com.ecommerce.reglog.service.impl;
 
 import com.ecommerce.reglog.dto.request.AddressRequest;
 import com.ecommerce.reglog.dto.request.ChangePasswordRequest;
+import com.ecommerce.reglog.dto.request.NotificationPreferencesRequest;
 import com.ecommerce.reglog.dto.request.UpdateProfileRequest;
 import com.ecommerce.reglog.dto.response.AddressResponse;
 import com.ecommerce.reglog.dto.response.PageResponse;
@@ -64,6 +65,22 @@ public class UserServiceImpl implements UserService {
         user.setLastName(request.getLastName().trim());
         if (request.getPhoneNumber() != null) {
             user.setPhoneNumber(request.getPhoneNumber().trim());
+        }
+        User updated = userRepository.save(user);
+        return mapToUserProfileResponse(updated);
+    }
+
+    @Override
+    @Transactional
+    public UserProfileResponse updateNotificationPreferences(Long userId, NotificationPreferencesRequest request) {
+        User user = findUserById(userId);
+        if (request != null) {
+            if (request.getWhatsappOrderUpdatesOptIn() != null) {
+                user.setWhatsappOrderUpdatesOptIn(request.getWhatsappOrderUpdatesOptIn());
+            }
+            if (request.getWhatsappMarketingOptIn() != null) {
+                user.setWhatsappMarketingOptIn(request.getWhatsappMarketingOptIn());
+            }
         }
         User updated = userRepository.save(user);
         return mapToUserProfileResponse(updated);
@@ -207,7 +224,7 @@ public class UserServiceImpl implements UserService {
                 .map(this::mapToAddressResponse)
                 .collect(Collectors.toList());
 
-        return new UserProfileResponse(
+        UserProfileResponse response = new UserProfileResponse(
                 user.getId(),
                 user.getEmail(),
                 user.getFirstName(),
@@ -219,6 +236,9 @@ public class UserServiceImpl implements UserService {
                 user.getLastLoginAt(),
                 user.getCreatedAt()
         );
+        response.setWhatsappOrderUpdatesOptIn(user.getWhatsappOrderUpdatesOptIn());
+        response.setWhatsappMarketingOptIn(user.getWhatsappMarketingOptIn());
+        return response;
     }
 
     private AddressResponse mapToAddressResponse(Address addr) {

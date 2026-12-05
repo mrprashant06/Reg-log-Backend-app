@@ -1,6 +1,7 @@
 package com.ecommerce.reglog.repository;
 
 import com.ecommerce.reglog.entity.Product;
+import com.ecommerce.reglog.enums.Gender;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -24,9 +25,19 @@ public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpec
 
     List<Product> findTop8ByIsActiveTrueOrderByRatingDesc();
 
+    List<Product> findTop6ByIsActiveTrueAndDiscountPercentageGreaterThanOrderByDiscountPercentageDesc(Integer minDiscount);
+
+    List<Product> findTop6ByIsActiveTrueOrderByIsFeaturedDescRatingDesc();
+
     List<Product> findTop8ByCategoryIdAndIdNotAndIsActiveTrue(Long categoryId, Long productId);
 
     List<Product> findTop8ByBrandIgnoreCaseAndIdNotAndIsActiveTrue(String brand, Long productId);
+
+    List<Product> findTop8ByCategoryIdAndGenderAndIdNotAndIsActiveTrue(Long categoryId, Gender gender, Long productId);
+
+    List<Product> findTop8ByBrandIgnoreCaseAndGenderAndIdNotAndIsActiveTrue(String brand, Gender gender, Long productId);
+
+    List<Product> findTop8ByGenderAndIdNotAndIsActiveTrueOrderByIsFeaturedDescCreatedAtDesc(Gender gender, Long productId);
 
     @Query("SELECT DISTINCT p.brand FROM Product p WHERE p.isActive = true ORDER BY p.brand ASC")
     List<String> findDistinctBrands();

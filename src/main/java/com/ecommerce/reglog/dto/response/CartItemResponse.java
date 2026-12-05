@@ -165,4 +165,12 @@ public class CartItemResponse {
     public void setSubtotal(BigDecimal subtotal) {
         this.subtotal = subtotal;
     }
+
+    public BigDecimal getTotalPrice() {
+        return subtotal != null ? subtotal : (sellingPrice != null && quantity != null ? sellingPrice.multiply(BigDecimal.valueOf(quantity)) : BigDecimal.ZERO);
+    }
+
+    public BigDecimal getPrice() {
+        return sellingPrice;
+    }
 }

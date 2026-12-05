@@ -5,5 +5,7 @@ public enum PaymentMethod {
     UPI,
     NET_BANKING,
     WALLET,
-    COD
+    COD,
+    RAZORPAY,
+    PAYU
 }

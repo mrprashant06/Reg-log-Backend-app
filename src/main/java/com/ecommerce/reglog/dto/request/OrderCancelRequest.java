@@ -1,13 +1,14 @@
 package com.ecommerce.reglog.dto.request;
 
-import jakarta.validation.constraints.NotBlank;
-
 public class OrderCancelRequest {
 
-    @NotBlank(message = "Cancellation reason is required")
     private String reason;
 
     public OrderCancelRequest() {}
+
+    public OrderCancelRequest(String reason) {
+        this.reason = reason;
+    }
 
     public String getReason() {
         return reason;

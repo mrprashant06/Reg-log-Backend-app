@@ -59,6 +59,31 @@ public final class ValidationUtils {
     }
 
     /**
+     * Normalizes an Indian mobile number (10 digits, optional 0 or +91/91 prefix)
+     * into canonical +91XXXXXXXXXX format, or returns null if not a 10-digit number.
+     */
+    public static String normalizeIndianMobile(String rawPhone) {
+        if (rawPhone == null || rawPhone.isBlank()) return null;
+        String digits = rawPhone.replaceAll("[^0-9]", "");
+        if (digits.length() == 12 && digits.startsWith("91")) {
+            digits = digits.substring(2);
+        } else if (digits.length() == 11 && digits.startsWith("0")) {
+            digits = digits.substring(1);
+        }
+        if (digits.length() != 10) return null;
+        return "+91" + digits;
+    }
+
+    /**
+     * Validates a strictly 6-digit Indian PIN code (100000-999999).
+     */
+    public static boolean isValidIndianPincode(String pincode) {
+        if (pincode == null) return false;
+        String trimmed = pincode.trim();
+        return trimmed.matches("^[1-9][0-9]{5}$");
+    }
+
+    /**
      * Validate password complexity:
      * - Minimum 8 characters, maximum 100 characters
      * - At least 1 uppercase letter

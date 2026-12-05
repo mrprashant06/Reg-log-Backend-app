@@ -12,6 +12,7 @@ import com.ecommerce.reglog.exception.ResourceNotFoundException;
 import com.ecommerce.reglog.repository.*;
 import com.ecommerce.reglog.service.CartService;
 import com.ecommerce.reglog.service.CheckoutService;
+import com.ecommerce.reglog.service.OrderNotificationService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,6 +40,7 @@ public class CheckoutServiceImpl implements CheckoutService {
     private final OrderRepository orderRepository;
     private final PaymentRepository paymentRepository;
     private final CartService cartService;
+    private final OrderNotificationService orderNotificationService;
 
     public CheckoutServiceImpl(UserRepository userRepository,
                                AddressRepository addressRepository,
@@ -48,7 +50,8 @@ public class CheckoutServiceImpl implements CheckoutService {
                                ProductVariantRepository variantRepository,
                                OrderRepository orderRepository,
                                PaymentRepository paymentRepository,
-                               CartService cartService) {
+                               CartService cartService,
+                               OrderNotificationService orderNotificationService) {
         this.userRepository = userRepository;
         this.addressRepository = addressRepository;
         this.cartRepository = cartRepository;
@@ -58,6 +61,7 @@ public class CheckoutServiceImpl implements CheckoutService {
         this.orderRepository = orderRepository;
         this.paymentRepository = paymentRepository;
         this.cartService = cartService;
+        this.orderNotificationService = orderNotificationService;
     }
 
     @Override
@@ -122,7 +126,7 @@ public class CheckoutServiceImpl implements CheckoutService {
         // Generate Order Number
         String dateStr = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyyMMdd"));
         String randSuffix = String.format("%04d", random.nextInt(10000));
-        String orderNumber = "AURA-" + dateStr + "-" + randSuffix;
+        String orderNumber = "VASTRA-" + dateStr + "-" + randSuffix;
 
         // Create PurchaseOrder
         PurchaseOrder order = new PurchaseOrder();
@@ -141,6 +145,7 @@ public class CheckoutServiceImpl implements CheckoutService {
         order.setShippingMobileNumber(address.getMobileNumber() != null ? address.getMobileNumber() : user.getPhone());
         order.setShippingStreetAddress(address.getStreetAddress());
         order.setShippingApartmentSuite(address.getApartmentSuite());
+        order.setShippingLandmark(address.getLandmark());
         order.setShippingCity(address.getCity());
         order.setShippingState(address.getState());
         order.setShippingPostalCode(address.getPostalCode());
@@ -199,7 +204,17 @@ public class CheckoutServiceImpl implements CheckoutService {
         paymentRepository.save(payment);
 
         // Empty user cart after order creation
+        if (cart.getItems() != null) {
+            cart.getItems().clear();
+        }
         cartItemRepository.deleteByCartId(cart.getId());
+        cartItemRepository.flush();
+
+        // Trigger confirmation notifications for COD orders after commit;
+        // Online PayU orders wait until verified PAID payment in PaymentServiceImpl.
+        if (savedOrder.getPaymentMethod() == PaymentMethod.COD) {
+            orderNotificationService.triggerOrderConfirmation(savedOrder);
+        }
 
         return OrderResponse.fromEntity(savedOrder);
     }

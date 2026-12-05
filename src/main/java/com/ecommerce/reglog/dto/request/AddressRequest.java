@@ -19,6 +19,9 @@ public class AddressRequest {
     @Size(max = 100, message = "House/Flat/Apartment number cannot exceed 100 characters")
     private String apartmentSuite;
 
+    @Size(max = 150, message = "Landmark cannot exceed 150 characters")
+    private String landmark;
+
     @NotBlank(message = "City is required")
     @Size(max = 100, message = "City cannot exceed 100 characters")
     private String city;
@@ -75,6 +78,14 @@ public class AddressRequest {
 
     public void setApartmentSuite(String apartmentSuite) {
         this.apartmentSuite = apartmentSuite;
+    }
+
+    public String getLandmark() {
+        return landmark;
+    }
+
+    public void setLandmark(String landmark) {
+        this.landmark = landmark;
     }
 
     public String getHouseFlatNumber() {

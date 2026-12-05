@@ -3,6 +3,7 @@ package com.ecommerce.reglog.service.impl;
 import com.ecommerce.reglog.dto.request.ProductFilterRequest;
 import com.ecommerce.reglog.dto.response.*;
 import com.ecommerce.reglog.entity.*;
+import com.ecommerce.reglog.enums.Gender;
 import com.ecommerce.reglog.exception.ResourceNotFoundException;
 import com.ecommerce.reglog.repository.*;
 import com.ecommerce.reglog.repository.spec.ProductSpecification;
@@ -86,10 +87,13 @@ public class ProductServiceImpl implements ProductService {
 
         ProductDetailResponse response = ProductDetailResponse.fromEntity(product);
 
-        // Add related products from same category
+        // Add related products from same category & matching gender
         if (product.getCategory() != null) {
-            List<Product> related = productRepository.findTop8ByCategoryIdAndIdNotAndIsActiveTrue(
-                    product.getCategory().getId(), product.getId());
+            List<Product> related = (product.getGender() == Gender.MEN || product.getGender() == Gender.WOMEN)
+                    ? productRepository.findTop8ByCategoryIdAndGenderAndIdNotAndIsActiveTrue(
+                            product.getCategory().getId(), product.getGender(), product.getId())
+                    : productRepository.findTop8ByCategoryIdAndIdNotAndIsActiveTrue(
+                            product.getCategory().getId(), product.getId());
             response.setRelatedProducts(related.stream()
                     .map(ProductSummaryResponse::fromEntity)
                     .collect(Collectors.toList()));
