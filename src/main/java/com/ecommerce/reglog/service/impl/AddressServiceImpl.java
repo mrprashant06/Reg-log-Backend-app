@@ -58,6 +58,7 @@ public class AddressServiceImpl implements AddressService {
                 : user.getPhone();
         String normalizedMobile = requireNormalizedMobile(rawMobile);
         String normalizedPincode = requireValidPincode(request.getPostalCode());
+        validateCoordinates(request.getLatitude(), request.getLongitude());
 
         Address address = new Address();
         address.setUser(user);
@@ -65,12 +66,15 @@ public class AddressServiceImpl implements AddressService {
         address.setMobileNumber(normalizedMobile);
         address.setAddressType(request.getAddressType() != null ? request.getAddressType() : AddressType.HOME);
         address.setStreetAddress(request.getStreetAddress().trim());
-        address.setApartmentSuite(request.getApartmentSuite());
-        address.setLandmark(request.getLandmark() != null ? request.getLandmark().trim() : null);
+        address.setApartmentSuite(trimOrNull(request.getApartmentSuite()));
+        address.setBuildingName(trimOrNull(request.getBuildingName()));
+        address.setLandmark(trimOrNull(request.getLandmark()));
         address.setCity(request.getCity().trim());
         address.setState(request.getState().trim());
         address.setPostalCode(normalizedPincode);
         address.setCountry(request.getCountry() != null && !request.getCountry().isBlank() ? request.getCountry().trim() : "India");
+        address.setLatitude(request.getLatitude());
+        address.setLongitude(request.getLongitude());
 
         if (request.isDefault() || existing.isEmpty()) {
             for (Address a : existing) {
@@ -98,14 +102,20 @@ public class AddressServiceImpl implements AddressService {
         }
         if (request.getAddressType() != null) address.setAddressType(request.getAddressType());
         if (request.getStreetAddress() != null) address.setStreetAddress(request.getStreetAddress().trim());
-        if (request.getApartmentSuite() != null) address.setApartmentSuite(request.getApartmentSuite().trim());
-        if (request.getLandmark() != null) address.setLandmark(request.getLandmark().trim());
+        if (request.getApartmentSuite() != null) address.setApartmentSuite(trimOrNull(request.getApartmentSuite()));
+        if (request.getBuildingName() != null) address.setBuildingName(trimOrNull(request.getBuildingName()));
+        if (request.getLandmark() != null) address.setLandmark(trimOrNull(request.getLandmark()));
         if (request.getCity() != null) address.setCity(request.getCity().trim());
         if (request.getState() != null) address.setState(request.getState().trim());
         if (request.getPostalCode() != null) {
             address.setPostalCode(requireValidPincode(request.getPostalCode()));
         }
-        if (request.getCountry() != null) address.setCountry(request.getCountry().trim());
+        if (request.getCountry() != null && !request.getCountry().isBlank()) address.setCountry(request.getCountry().trim());
+        if (request.getLatitude() != null || request.getLongitude() != null) {
+            validateCoordinates(request.getLatitude(), request.getLongitude());
+            address.setLatitude(request.getLatitude());
+            address.setLongitude(request.getLongitude());
+        }
 
         if (request.isDefault()) {
             List<Address> all = addressRepository.findByUserId(userId);
@@ -156,5 +166,23 @@ public class AddressServiceImpl implements AddressService {
             throw new BadRequestException("Pincode must be a valid 6-digit postal code");
         }
         return trimmed;
+    }
+
+    private void validateCoordinates(Double latitude, Double longitude) {
+        if (latitude == null && longitude == null) {
+            return;
+        }
+        if (latitude == null || longitude == null || !Double.isFinite(latitude) || !Double.isFinite(longitude)) {
+            throw new BadRequestException("Both latitude and longitude are required when saving map coordinates");
+        }
+        if (latitude < -90.0 || latitude > 90.0 || longitude < -180.0 || longitude > 180.0) {
+            throw new BadRequestException("Map coordinates must be valid latitude (-90 to 90) and longitude (-180 to 180)");
+        }
+    }
+
+    private String trimOrNull(String val) {
+        if (val == null) return null;
+        String trimmed = val.trim();
+        return trimmed.isEmpty() ? null : trimmed;
     }
 }

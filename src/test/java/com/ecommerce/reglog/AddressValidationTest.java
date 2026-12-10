@@ -4,11 +4,14 @@ import com.ecommerce.reglog.dto.request.AddressRequest;
 import com.ecommerce.reglog.dto.response.AddressResponse;
 import com.ecommerce.reglog.entity.Address;
 import com.ecommerce.reglog.entity.User;
+import com.ecommerce.reglog.enums.AddressType;
 import com.ecommerce.reglog.exception.BadRequestException;
+import com.ecommerce.reglog.exception.GeocodingUnavailableException;
 import com.ecommerce.reglog.exception.ResourceNotFoundException;
 import com.ecommerce.reglog.repository.AddressRepository;
 import com.ecommerce.reglog.repository.UserRepository;
 import com.ecommerce.reglog.service.impl.AddressServiceImpl;
+import com.ecommerce.reglog.service.impl.GeocodingService;
 import com.ecommerce.reglog.service.impl.PincodeLookupService;
 import com.ecommerce.reglog.util.ValidationUtils;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -161,5 +164,95 @@ class AddressValidationTest {
         assertEquals("New Delhi", offlineFallback.get("city"));
         assertEquals("Delhi", offlineFallback.get("state"));
         assertEquals("OFFLINE_CACHE", offlineFallback.get("source"));
+    }
+
+    @Test
+    @DisplayName("WORK address type, buildingName, and map coordinates persist cleanly and reject invalid coordinates")
+    void workAddressTypeAndCoordinatesValidateAndPersist() throws Exception {
+        AddressRepository addressRepo = mock(AddressRepository.class);
+        UserRepository userRepo = mock(UserRepository.class);
+
+        User user = new User();
+        user.setId(11L);
+        user.setFullName("Aarav Mehta");
+        user.setPhone("9876543210");
+
+        when(userRepo.findById(11L)).thenReturn(Optional.of(user));
+        when(addressRepo.findByUserId(11L)).thenReturn(Collections.emptyList());
+        when(addressRepo.save(any(Address.class))).thenAnswer(inv -> {
+            Address a = inv.getArgument(0);
+            a.setId(105L);
+            return a;
+        });
+
+        AddressServiceImpl service = new AddressServiceImpl(addressRepo, userRepo);
+        ObjectMapper mapper = new ObjectMapper();
+        AddressRequest req = mapper.readValue("""
+                {
+                  "fullName": "Aarav Mehta",
+                  "mobileNumber": "9876543210",
+                  "addressType": "WORK",
+                  "apartmentSuite": "Suite 5B",
+                  "buildingName": "Prestige Cyber Towers",
+                  "streetAddress": "100 Feet Road, Indiranagar",
+                  "city": "Bengaluru",
+                  "state": "Karnataka",
+                  "postalCode": "560038",
+                  "country": "India",
+                  "latitude": 12.9716,
+                  "longitude": 77.5946
+                }
+                """, AddressRequest.class);
+
+        AddressResponse saved = service.addAddress(11L, req);
+        assertEquals(AddressType.WORK, saved.getAddressType());
+        assertEquals("Prestige Cyber Towers", saved.getBuildingName());
+        assertEquals(12.9716, saved.getLatitude());
+        assertEquals(77.5946, saved.getLongitude());
+
+        AddressRequest badLat = new AddressRequest();
+        badLat.setStreetAddress("100 Feet Road");
+        badLat.setCity("Bengaluru");
+        badLat.setState("Karnataka");
+        badLat.setPostalCode("560038");
+        badLat.setMobileNumber("9876543210");
+        badLat.setLatitude(120.0);
+        badLat.setLongitude(77.5);
+        assertThrows(BadRequestException.class, () -> service.addAddress(11L, badLat));
+    }
+
+    @Test
+    @DisplayName("GeocodingService parses OSM Nominatim without fabricating missing fields and fails gracefully when offline")
+    void geocodingServiceParsesWithoutFabrication() {
+        apiBody.set("""
+                {
+                  "lat": "12.978369",
+                  "lon": "77.640836",
+                  "display_name": "100 Feet Road, Indiranagar, Bengaluru, Karnataka, 560038, India",
+                  "address": {
+                    "road": "100 Feet Road",
+                    "suburb": "Indiranagar",
+                    "city": "Bengaluru",
+                    "state": "Karnataka",
+                    "postcode": "560038",
+                    "country": "India"
+                  }
+                }
+                """);
+        GeocodingService geo = new GeocodingService(new ObjectMapper());
+        ReflectionTestUtils.setField(geo, "baseUrl", "http://127.0.0.1:" + serverPort);
+
+        Map<String, Object> rev = geo.reverseGeocode(12.978369, 77.640836);
+        assertEquals("100 Feet Road, Indiranagar", rev.get("streetAddress"));
+        assertEquals("Bengaluru", rev.get("city"));
+        assertEquals("Karnataka", rev.get("state"));
+        assertEquals("560038", rev.get("postalCode"));
+        assertEquals("", rev.get("houseNumber"));
+        assertEquals("", rev.get("buildingName"));
+
+        assertThrows(BadRequestException.class, () -> geo.reverseGeocode(95.0, 77.0));
+
+        ReflectionTestUtils.setField(geo, "baseUrl", "http://127.0.0.1:1");
+        assertThrows(GeocodingUnavailableException.class, () -> geo.reverseGeocode(12.97, 77.59));
     }
 }

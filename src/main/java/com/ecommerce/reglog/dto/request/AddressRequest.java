@@ -19,6 +19,9 @@ public class AddressRequest {
     @Size(max = 100, message = "House/Flat/Apartment number cannot exceed 100 characters")
     private String apartmentSuite;
 
+    @Size(max = 120, message = "Building name cannot exceed 120 characters")
+    private String buildingName;
+
     @Size(max = 150, message = "Landmark cannot exceed 150 characters")
     private String landmark;
 
@@ -35,6 +38,10 @@ public class AddressRequest {
     private String postalCode;
 
     private String country = "India";
+
+    private Double latitude;
+
+    private Double longitude;
 
     private boolean isDefault = false;
 
@@ -134,6 +141,30 @@ public class AddressRequest {
 
     public void setCountry(String country) {
         this.country = country;
+    }
+
+    public String getBuildingName() {
+        return buildingName;
+    }
+
+    public void setBuildingName(String buildingName) {
+        this.buildingName = buildingName;
+    }
+
+    public Double getLatitude() {
+        return latitude;
+    }
+
+    public void setLatitude(Double latitude) {
+        this.latitude = latitude;
+    }
+
+    public Double getLongitude() {
+        return longitude;
+    }
+
+    public void setLongitude(Double longitude) {
+        this.longitude = longitude;
     }
 
     public boolean isDefault() {

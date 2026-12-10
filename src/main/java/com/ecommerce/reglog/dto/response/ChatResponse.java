@@ -11,6 +11,8 @@ public class ChatResponse {
     private String greeting = "Hello! May I help you?";
     private String reply;
     private String mode = "STORE_ASSISTANT";
+    private String sessionId;
+    private boolean requiresConfirmation;
     private boolean authenticated;
     private String customerName;
     private List<ProductSummaryResponse> products = new ArrayList<>();
@@ -50,6 +52,22 @@ public class ChatResponse {
 
     public void setMode(String mode) {
         this.mode = mode;
+    }
+
+    public String getSessionId() {
+        return sessionId;
+    }
+
+    public void setSessionId(String sessionId) {
+        this.sessionId = sessionId;
+    }
+
+    public boolean isRequiresConfirmation() {
+        return requiresConfirmation;
+    }
+
+    public void setRequiresConfirmation(boolean requiresConfirmation) {
+        this.requiresConfirmation = requiresConfirmation;
     }
 
     public boolean isAuthenticated() {

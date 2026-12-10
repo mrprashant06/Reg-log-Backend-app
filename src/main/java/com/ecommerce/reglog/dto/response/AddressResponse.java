@@ -11,11 +11,14 @@ public class AddressResponse {
     private AddressType addressType;
     private String streetAddress;
     private String apartmentSuite;
+    private String buildingName;
     private String landmark;
     private String city;
     private String state;
     private String postalCode;
     private String country;
+    private Double latitude;
+    private Double longitude;
     private boolean isDefault;
 
     public AddressResponse() {}
@@ -41,11 +44,14 @@ public class AddressResponse {
         res.setAddressType(a.getAddressType());
         res.setStreetAddress(a.getStreetAddress());
         res.setApartmentSuite(a.getApartmentSuite());
+        res.setBuildingName(a.getBuildingName());
         res.setLandmark(a.getLandmark());
         res.setCity(a.getCity());
         res.setState(a.getState());
         res.setPostalCode(a.getPostalCode());
         res.setCountry(a.getCountry());
+        res.setLatitude(a.getLatitude());
+        res.setLongitude(a.getLongitude());
         res.setDefault(a.isDefault());
         return res;
     }
@@ -144,6 +150,30 @@ public class AddressResponse {
 
     public void setCountry(String country) {
         this.country = country;
+    }
+
+    public String getBuildingName() {
+        return buildingName;
+    }
+
+    public void setBuildingName(String buildingName) {
+        this.buildingName = buildingName;
+    }
+
+    public Double getLatitude() {
+        return latitude;
+    }
+
+    public void setLatitude(Double latitude) {
+        this.latitude = latitude;
+    }
+
+    public Double getLongitude() {
+        return longitude;
+    }
+
+    public void setLongitude(Double longitude) {
+        this.longitude = longitude;
     }
 
     public boolean isDefault() {

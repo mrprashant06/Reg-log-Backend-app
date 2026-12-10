@@ -12,6 +12,11 @@ public class ChatRequest {
     @Size(max = 50)
     private String action;
 
+    @Size(max = 80)
+    private String sessionId;
+
+    private boolean confirmed;
+
     private List<ChatHistoryTurn> history = new ArrayList<>();
 
     public ChatRequest() {}
@@ -35,6 +40,22 @@ public class ChatRequest {
 
     public void setAction(String action) {
         this.action = action;
+    }
+
+    public String getSessionId() {
+        return sessionId;
+    }
+
+    public void setSessionId(String sessionId) {
+        this.sessionId = sessionId;
+    }
+
+    public boolean isConfirmed() {
+        return confirmed;
+    }
+
+    public void setConfirmed(boolean confirmed) {
+        this.confirmed = confirmed;
     }
 
     public List<ChatHistoryTurn> getHistory() {

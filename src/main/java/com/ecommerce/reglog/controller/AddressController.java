@@ -5,6 +5,7 @@ import com.ecommerce.reglog.dto.response.AddressResponse;
 import com.ecommerce.reglog.dto.response.ApiResponse;
 import com.ecommerce.reglog.security.UserPrincipal;
 import com.ecommerce.reglog.service.AddressService;
+import com.ecommerce.reglog.service.impl.GeocodingService;
 import com.ecommerce.reglog.service.impl.PincodeLookupService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -25,10 +26,35 @@ public class AddressController {
 
     private final AddressService addressService;
     private final PincodeLookupService pincodeLookupService;
+    private final GeocodingService geocodingService;
 
-    public AddressController(AddressService addressService, PincodeLookupService pincodeLookupService) {
+    public AddressController(AddressService addressService,
+                             PincodeLookupService pincodeLookupService,
+                             GeocodingService geocodingService) {
         this.addressService = addressService;
         this.pincodeLookupService = pincodeLookupService;
+        this.geocodingService = geocodingService;
+    }
+
+    @GetMapping("/geocode/reverse")
+    @Operation(summary = "Reverse Geocode Coordinates", description = "Resolves map latitude/longitude into verified address components via OpenStreetMap Nominatim.")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> reverseGeocode(
+            @RequestParam double lat,
+            @RequestParam double lon) {
+        return ResponseEntity.ok(ApiResponse.success(
+                "Location resolved",
+                geocodingService.reverseGeocode(lat, lon)
+        ));
+    }
+
+    @GetMapping("/geocode/search")
+    @Operation(summary = "Search Map Locations", description = "Forward geocodes a place, street, area, or PIN query via OpenStreetMap Nominatim.")
+    public ResponseEntity<ApiResponse<List<Map<String, Object>>>> searchLocations(
+            @RequestParam String q) {
+        return ResponseEntity.ok(ApiResponse.success(
+                "Locations found",
+                geocodingService.searchPlaces(q)
+        ));
     }
 
     @GetMapping("/pincode/{pincode}")

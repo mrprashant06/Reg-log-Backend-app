@@ -68,6 +68,9 @@ public class PurchaseOrder {
     @Column(name = "shipping_apartment_suite", length = 100)
     private String shippingApartmentSuite;
 
+    @Column(name = "shipping_building_name", length = 120)
+    private String shippingBuildingName;
+
     @Column(name = "shipping_landmark", length = 150)
     private String shippingLandmark;
 
@@ -82,6 +85,12 @@ public class PurchaseOrder {
 
     @Column(name = "shipping_country", nullable = false, length = 100)
     private String shippingCountry = "India";
+
+    @Column(name = "shipping_latitude")
+    private Double shippingLatitude;
+
+    @Column(name = "shipping_longitude")
+    private Double shippingLongitude;
 
     @Column(name = "shipping_address_type", length = 30)
     private String shippingAddressType = "HOME";
@@ -299,6 +308,30 @@ public class PurchaseOrder {
 
     public void setShippingAddressType(String shippingAddressType) {
         this.shippingAddressType = shippingAddressType;
+    }
+
+    public String getShippingBuildingName() {
+        return shippingBuildingName;
+    }
+
+    public void setShippingBuildingName(String shippingBuildingName) {
+        this.shippingBuildingName = shippingBuildingName;
+    }
+
+    public Double getShippingLatitude() {
+        return shippingLatitude;
+    }
+
+    public void setShippingLatitude(Double shippingLatitude) {
+        this.shippingLatitude = shippingLatitude;
+    }
+
+    public Double getShippingLongitude() {
+        return shippingLongitude;
+    }
+
+    public void setShippingLongitude(Double shippingLongitude) {
+        this.shippingLongitude = shippingLongitude;
     }
 
     public String getEstimatedDeliveryInfo() {

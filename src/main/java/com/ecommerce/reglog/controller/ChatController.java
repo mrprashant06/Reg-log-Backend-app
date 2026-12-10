@@ -12,12 +12,13 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
 @RequestMapping("/api/chat")
 @CrossOrigin(originPatterns = "*", allowCredentials = "true")
-@Tag(name = "VASTRA AI Concierge", description = "Interactive storefront, order, sale, and payment assistant backed by MySQL and Hugging Face / local GGUF models")
+@Tag(name = "VASTRA AI Concierge", description = "Interactive storefront, catalog, cart, order, location, and payment assistant backed by MySQL and Hugging Face / local GGUF models")
 public class ChatController {
 
     private final ChatService chatService;
@@ -33,6 +34,23 @@ public class ChatController {
             @Valid @RequestBody ChatRequest request) {
         ChatResponse response = chatService.processChat(principal, request);
         return ResponseEntity.ok(ApiResponse.success("Response generated", response));
+    }
+
+    @GetMapping("/history")
+    @Operation(summary = "Load conversation history for current user or guest session")
+    public ResponseEntity<ApiResponse<List<ChatRequest.ChatHistoryTurn>>> history(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @RequestParam(required = false) String sessionId) {
+        return ResponseEntity.ok(ApiResponse.success("History loaded", chatService.getHistory(principal, sessionId)));
+    }
+
+    @DeleteMapping("/history")
+    @Operation(summary = "Clear conversation history for current user or guest session")
+    public ResponseEntity<ApiResponse<Void>> clearHistory(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @RequestParam(required = false) String sessionId) {
+        chatService.clearHistory(principal, sessionId);
+        return ResponseEntity.ok(ApiResponse.success("Conversation cleared"));
     }
 
     @GetMapping("/status")

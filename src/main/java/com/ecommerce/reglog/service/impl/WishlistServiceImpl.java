@@ -47,7 +47,7 @@ public class WishlistServiceImpl implements WishlistService {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public WishlistResponse getWishlist(Long userId) {
         Wishlist wishlist = getOrCreateWishlist(userId);
         return WishlistResponse.fromEntity(wishlist);

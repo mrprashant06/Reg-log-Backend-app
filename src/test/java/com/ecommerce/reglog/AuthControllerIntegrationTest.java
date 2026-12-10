@@ -36,7 +36,7 @@ class AuthControllerIntegrationTest {
         request.setLastName("Doe");
         request.setEmail("jane.doe@example.com");
         request.setPassword("SecureP@ss123");
-        request.setPhoneNumber("+1234567890");
+        request.setPhoneNumber("+15551234567");
         request.setStreetAddress("123 Market St");
         request.setCity("Seattle");
         request.setState("WA");

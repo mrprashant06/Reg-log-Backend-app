@@ -145,11 +145,14 @@ public class CheckoutServiceImpl implements CheckoutService {
         order.setShippingMobileNumber(address.getMobileNumber() != null ? address.getMobileNumber() : user.getPhone());
         order.setShippingStreetAddress(address.getStreetAddress());
         order.setShippingApartmentSuite(address.getApartmentSuite());
+        order.setShippingBuildingName(address.getBuildingName());
         order.setShippingLandmark(address.getLandmark());
         order.setShippingCity(address.getCity());
         order.setShippingState(address.getState());
         order.setShippingPostalCode(address.getPostalCode());
         order.setShippingCountry(address.getCountry());
+        order.setShippingLatitude(address.getLatitude());
+        order.setShippingLongitude(address.getLongitude());
         order.setShippingAddressType(address.getAddressType().name());
         order.setEstimatedDeliveryInfo("Estimated Delivery in 3-5 business days");
         order.setNotes(request.getNotes());

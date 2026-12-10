@@ -24,11 +24,14 @@ public class OrderResponse {
     private String shippingMobileNumber;
     private String shippingStreetAddress;
     private String shippingApartmentSuite;
+    private String shippingBuildingName;
     private String shippingLandmark;
     private String shippingCity;
     private String shippingState;
     private String shippingPostalCode;
     private String shippingCountry;
+    private Double shippingLatitude;
+    private Double shippingLongitude;
     private String shippingAddressType;
     private String estimatedDeliveryInfo;
     private String cancellationReason;
@@ -59,11 +62,14 @@ public class OrderResponse {
         res.setShippingMobileNumber(o.getShippingMobileNumber());
         res.setShippingStreetAddress(o.getShippingStreetAddress());
         res.setShippingApartmentSuite(o.getShippingApartmentSuite());
+        res.setShippingBuildingName(o.getShippingBuildingName());
         res.setShippingLandmark(o.getShippingLandmark());
         res.setShippingCity(o.getShippingCity());
         res.setShippingState(o.getShippingState());
         res.setShippingPostalCode(o.getShippingPostalCode());
         res.setShippingCountry(o.getShippingCountry());
+        res.setShippingLatitude(o.getShippingLatitude());
+        res.setShippingLongitude(o.getShippingLongitude());
         res.setShippingAddressType(o.getShippingAddressType());
         res.setEstimatedDeliveryInfo(o.getEstimatedDeliveryInfo());
         res.setCancellationReason(o.getCancellationReason());
@@ -241,6 +247,30 @@ public class OrderResponse {
 
     public void setShippingAddressType(String shippingAddressType) {
         this.shippingAddressType = shippingAddressType;
+    }
+
+    public String getShippingBuildingName() {
+        return shippingBuildingName;
+    }
+
+    public void setShippingBuildingName(String shippingBuildingName) {
+        this.shippingBuildingName = shippingBuildingName;
+    }
+
+    public Double getShippingLatitude() {
+        return shippingLatitude;
+    }
+
+    public void setShippingLatitude(Double shippingLatitude) {
+        this.shippingLatitude = shippingLatitude;
+    }
+
+    public Double getShippingLongitude() {
+        return shippingLongitude;
+    }
+
+    public void setShippingLongitude(Double shippingLongitude) {
+        this.shippingLongitude = shippingLongitude;
     }
 
     public String getEstimatedDeliveryInfo() {

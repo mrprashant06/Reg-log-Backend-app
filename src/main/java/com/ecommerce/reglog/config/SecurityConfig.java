@@ -90,6 +90,7 @@ public class SecurityConfig {
                     "/api/chat/**",
                     "/api/health",
                     "/api/addresses/pincode/**",
+                    "/api/addresses/geocode/**",
                     "/api/payments/payu/response",
                     "/api/payments/payu/webhook",
                     "/api/v1/auth/**",

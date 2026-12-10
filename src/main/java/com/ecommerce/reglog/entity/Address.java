@@ -34,6 +34,9 @@ public class Address {
     @Column(name = "apartment_suite", length = 100)
     private String apartmentSuite;
 
+    @Column(name = "building_name", length = 120)
+    private String buildingName;
+
     @Column(name = "landmark", length = 150)
     private String landmark;
 
@@ -48,6 +51,12 @@ public class Address {
 
     @Column(nullable = false, length = 100)
     private String country = "India";
+
+    @Column(name = "latitude")
+    private Double latitude;
+
+    @Column(name = "longitude")
+    private Double longitude;
 
     @Column(name = "is_default", nullable = false)
     private boolean isDefault = false;
@@ -143,6 +152,30 @@ public class Address {
 
     public void setLandmark(String landmark) {
         this.landmark = landmark;
+    }
+
+    public String getBuildingName() {
+        return buildingName;
+    }
+
+    public void setBuildingName(String buildingName) {
+        this.buildingName = buildingName;
+    }
+
+    public Double getLatitude() {
+        return latitude;
+    }
+
+    public void setLatitude(Double latitude) {
+        this.latitude = latitude;
+    }
+
+    public Double getLongitude() {
+        return longitude;
+    }
+
+    public void setLongitude(Double longitude) {
+        this.longitude = longitude;
     }
 
     public String getCity() {

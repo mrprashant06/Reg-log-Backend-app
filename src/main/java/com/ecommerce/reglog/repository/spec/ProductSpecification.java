@@ -75,7 +75,8 @@ public class ProductSpecification {
                 if (hasColors) {
                     List<Predicate> colorPreds = new ArrayList<>();
                     for (String c : req.getColors()) {
-                        colorPreds.add(cb.equal(cb.lower(variantJoin.get("color")), c.trim().toLowerCase()));
+                        String trimmed = c.trim().toLowerCase();
+                        colorPreds.add(cb.like(cb.lower(variantJoin.get("color")), "%" + trimmed + "%"));
                     }
                     predicates.add(cb.or(colorPreds.toArray(new Predicate[0])));
                 }
