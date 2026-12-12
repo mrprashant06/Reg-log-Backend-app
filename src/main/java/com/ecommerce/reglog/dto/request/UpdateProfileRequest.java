@@ -1,21 +1,30 @@
 package com.ecommerce.reglog.dto.request;
 
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import java.time.LocalDate;
 
 public class UpdateProfileRequest {
 
-    @NotBlank(message = "First name is required")
-    @Size(min = 2, max = 50, message = "First name must be between 2 and 50 characters")
+    @Size(min = 1, max = 50, message = "First name must be between 1 and 50 characters")
     private String firstName;
 
-    @NotBlank(message = "Last name is required")
-    @Size(min = 2, max = 50, message = "Last name must be between 2 and 50 characters")
+    @Size(max = 50, message = "Last name must not exceed 50 characters")
     private String lastName;
+
+    @Size(max = 100, message = "Full name must not exceed 100 characters")
+    private String fullName;
 
     @Pattern(regexp = "^$|^\\+?[0-9. ()-]{7,25}$", message = "Phone number format is invalid")
     private String phoneNumber;
+
+    @Size(max = 30, message = "Gender label is too long")
+    private String gender;
+
+    private LocalDate dateOfBirth;
+
+    @Size(max = 60000, message = "Profile image data exceeds allowed size (max ~45KB)")
+    private String profileImageUrl;
 
     public UpdateProfileRequest() {}
 
@@ -41,11 +50,43 @@ public class UpdateProfileRequest {
         this.lastName = lastName;
     }
 
+    public String getFullName() {
+        return fullName;
+    }
+
+    public void setFullName(String fullName) {
+        this.fullName = fullName;
+    }
+
     public String getPhoneNumber() {
         return phoneNumber;
     }
 
     public void setPhoneNumber(String phoneNumber) {
         this.phoneNumber = phoneNumber;
+    }
+
+    public String getGender() {
+        return gender;
+    }
+
+    public void setGender(String gender) {
+        this.gender = gender;
+    }
+
+    public LocalDate getDateOfBirth() {
+        return dateOfBirth;
+    }
+
+    public void setDateOfBirth(LocalDate dateOfBirth) {
+        this.dateOfBirth = dateOfBirth;
+    }
+
+    public String getProfileImageUrl() {
+        return profileImageUrl;
+    }
+
+    public void setProfileImageUrl(String profileImageUrl) {
+        this.profileImageUrl = profileImageUrl;
     }
 }

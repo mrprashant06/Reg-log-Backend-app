@@ -33,6 +33,15 @@ public class AdminPromotion {
     @Column(name = "expires_at")
     private LocalDate expiresAt;
 
+    @Column(length = 120)
+    private String title;
+
+    @Column(length = 300)
+    private String description;
+
+    @Column(name = "applicable_categories", length = 200)
+    private String applicableCategories;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt = Instant.now();
 
@@ -54,6 +63,12 @@ public class AdminPromotion {
     public void setIsActive(Boolean isActive) { this.isActive = isActive; }
     public LocalDate getExpiresAt() { return expiresAt; }
     public void setExpiresAt(LocalDate expiresAt) { this.expiresAt = expiresAt; }
+    public String getTitle() { return title; }
+    public void setTitle(String title) { this.title = title; }
+    public String getDescription() { return description; }
+    public void setDescription(String description) { this.description = description; }
+    public String getApplicableCategories() { return applicableCategories; }
+    public void setApplicableCategories(String applicableCategories) { this.applicableCategories = applicableCategories; }
     public Instant getCreatedAt() { return createdAt; }
     public void setCreatedAt(Instant createdAt) { this.createdAt = createdAt; }
 }

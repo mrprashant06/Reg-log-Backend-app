@@ -3,6 +3,7 @@ package com.ecommerce.reglog.dto.response;
 import com.ecommerce.reglog.enums.UserStatus;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
 
@@ -14,6 +15,16 @@ public class UserProfileResponse {
     private String lastName;
     private String fullName;
     private String phoneNumber;
+    private String phone;
+    private String gender;
+    private LocalDate dateOfBirth;
+    private String profileImageUrl;
+    private String authPreference;
+    private Boolean isEmailVerified;
+    private Boolean isPhoneVerified;
+    private String preferredPaymentMethod;
+    private Boolean marketingEmailOptIn;
+    private Boolean securityAlertsOptIn;
     private UserStatus status;
     private Set<String> roles;
     private List<AddressResponse> addresses;
@@ -143,4 +154,34 @@ public class UserProfileResponse {
     public void setWhatsappMarketingOptIn(Boolean whatsappMarketingOptIn) {
         this.whatsappMarketingOptIn = whatsappMarketingOptIn;
     }
+
+    public String getPhone() { return phone; }
+    public void setPhone(String phone) { this.phone = phone; }
+
+    public String getGender() { return gender; }
+    public void setGender(String gender) { this.gender = gender; }
+
+    public LocalDate getDateOfBirth() { return dateOfBirth; }
+    public void setDateOfBirth(LocalDate dateOfBirth) { this.dateOfBirth = dateOfBirth; }
+
+    public String getProfileImageUrl() { return profileImageUrl; }
+    public void setProfileImageUrl(String profileImageUrl) { this.profileImageUrl = profileImageUrl; }
+
+    public String getAuthPreference() { return authPreference; }
+    public void setAuthPreference(String authPreference) { this.authPreference = authPreference; }
+
+    public Boolean getIsEmailVerified() { return isEmailVerified; }
+    public void setIsEmailVerified(Boolean isEmailVerified) { this.isEmailVerified = isEmailVerified; }
+
+    public Boolean getIsPhoneVerified() { return isPhoneVerified; }
+    public void setIsPhoneVerified(Boolean isPhoneVerified) { this.isPhoneVerified = isPhoneVerified; }
+
+    public String getPreferredPaymentMethod() { return preferredPaymentMethod; }
+    public void setPreferredPaymentMethod(String preferredPaymentMethod) { this.preferredPaymentMethod = preferredPaymentMethod; }
+
+    public Boolean getMarketingEmailOptIn() { return marketingEmailOptIn; }
+    public void setMarketingEmailOptIn(Boolean marketingEmailOptIn) { this.marketingEmailOptIn = marketingEmailOptIn; }
+
+    public Boolean getSecurityAlertsOptIn() { return securityAlertsOptIn; }
+    public void setSecurityAlertsOptIn(Boolean securityAlertsOptIn) { this.securityAlertsOptIn = securityAlertsOptIn; }
 }

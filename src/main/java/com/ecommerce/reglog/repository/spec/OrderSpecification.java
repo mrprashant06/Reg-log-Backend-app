@@ -23,8 +23,10 @@ public class OrderSpecification {
             // User ownership
             predicates.add(cb.equal(root.get("user").get("id"), userId));
 
-            // Status filter
-            if (req.getOrderStatus() != null) {
+            // Status filter (single status or status group)
+            if (req.getOrderStatuses() != null && !req.getOrderStatuses().isEmpty()) {
+                predicates.add(root.get("orderStatus").in(req.getOrderStatuses()));
+            } else if (req.getOrderStatus() != null) {
                 predicates.add(cb.equal(root.get("orderStatus"), req.getOrderStatus()));
             }
 

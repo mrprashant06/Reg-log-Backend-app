@@ -112,7 +112,8 @@ public class SecurityConfig {
                     "/api/checkout/**",
                     "/api/payments/**",
                     "/api/orders/**",
-                    "/api/v1/users/**"
+                    "/api/v1/users/**",
+                    "/api/v1/account/**"
                 ).authenticated()
                 // All other requests require authentication
                 .anyRequest().authenticated()

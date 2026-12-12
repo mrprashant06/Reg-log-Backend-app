@@ -116,6 +116,18 @@ public class PurchaseOrder {
     @Column(name = "return_reason", length = 300)
     private String returnReason;
 
+    @Column(name = "promo_code", length = 60)
+    private String promoCode;
+
+    @Column(name = "exchange_requested")
+    private Boolean exchangeRequested = false;
+
+    @Column(name = "exchange_reason", length = 300)
+    private String exchangeReason;
+
+    @Column(name = "exchange_requested_at")
+    private Instant exchangeRequestedAt;
+
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     private List<OrderItem> items = new ArrayList<>();
 
@@ -388,6 +400,38 @@ public class PurchaseOrder {
 
     public void setReturnReason(String returnReason) {
         this.returnReason = returnReason;
+    }
+
+    public String getPromoCode() {
+        return promoCode;
+    }
+
+    public void setPromoCode(String promoCode) {
+        this.promoCode = promoCode;
+    }
+
+    public Boolean getExchangeRequested() {
+        return Boolean.TRUE.equals(exchangeRequested);
+    }
+
+    public void setExchangeRequested(Boolean exchangeRequested) {
+        this.exchangeRequested = exchangeRequested;
+    }
+
+    public String getExchangeReason() {
+        return exchangeReason;
+    }
+
+    public void setExchangeReason(String exchangeReason) {
+        this.exchangeReason = exchangeReason;
+    }
+
+    public Instant getExchangeRequestedAt() {
+        return exchangeRequestedAt;
+    }
+
+    public void setExchangeRequestedAt(Instant exchangeRequestedAt) {
+        this.exchangeRequestedAt = exchangeRequestedAt;
     }
 
     public List<OrderItem> getItems() {

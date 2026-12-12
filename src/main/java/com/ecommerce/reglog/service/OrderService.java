@@ -13,6 +13,8 @@ public interface OrderService {
     OrderResponse cancelOrder(Long userId, Long orderId, OrderCancelRequest request);
     void adminCancelOrder(Long orderId, String reason);
     OrderResponse requestReturn(Long userId, Long orderId, OrderReturnRequest request);
+    OrderResponse requestExchange(Long userId, Long orderId, OrderReturnRequest request);
+    String generateInvoiceHtml(Long userId, Long orderId);
     void deleteOrder(Long userId, Long orderId);
     OrderResponse deleteOrderItem(Long userId, Long orderId, Long itemId);
 }

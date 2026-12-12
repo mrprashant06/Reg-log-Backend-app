@@ -7,6 +7,7 @@ public class OrderFilterRequest {
 
     private String query; // Order ID, Product Name, Brand
     private OrderStatus orderStatus;
+    private java.util.List<OrderStatus> orderStatuses;
     private PaymentMethod paymentMethod;
     private String startDate; // yyyy-MM-dd
     private String endDate;   // yyyy-MM-dd
@@ -30,6 +31,14 @@ public class OrderFilterRequest {
 
     public void setOrderStatus(OrderStatus orderStatus) {
         this.orderStatus = orderStatus;
+    }
+
+    public java.util.List<OrderStatus> getOrderStatuses() {
+        return orderStatuses;
+    }
+
+    public void setOrderStatuses(java.util.List<OrderStatus> orderStatuses) {
+        this.orderStatuses = orderStatuses;
     }
 
     public PaymentMethod getPaymentMethod() {

@@ -261,6 +261,113 @@ public class OrderServiceImpl implements OrderService {
         return OrderResponse.fromEntity(updated);
     }
 
+    @Override
+    @Transactional
+    public OrderResponse requestExchange(Long userId, Long orderId, OrderReturnRequest request) {
+        PurchaseOrder order = orderRepository.findByIdAndUserId(orderId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Order", "id", orderId));
+
+        if (order.getOrderStatus() != OrderStatus.DELIVERED) {
+            throw new BadRequestException("Only delivered orders can be requested for size/style exchange");
+        }
+        if (Boolean.TRUE.equals(order.getExchangeRequested())) {
+            throw new BadRequestException("An exchange request has already been logged for this order");
+        }
+
+        String exReason = (request != null && request.getReason() != null && !request.getReason().trim().isEmpty())
+                ? request.getReason().trim()
+                : "Customer requested size/colour exchange";
+
+        order.setExchangeRequested(true);
+        order.setExchangeReason(exReason);
+        order.setExchangeRequestedAt(Instant.now());
+        order.setUpdatedAt(Instant.now());
+
+        PurchaseOrder updated = orderRepository.save(order);
+        return OrderResponse.fromEntity(updated);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public String generateInvoiceHtml(Long userId, Long orderId) {
+        PurchaseOrder order = orderRepository.findByIdAndUserId(orderId, userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Order", "id", orderId));
+
+        StringBuilder rows = new StringBuilder();
+        if (order.getItems() != null) {
+            for (OrderItem item : order.getItems()) {
+                rows.append("<tr>")
+                    .append("<td>").append(escapeHtml(item.getProductName())).append("<br/><small>")
+                    .append(escapeHtml(item.getProductBrand())).append(" · Size: ")
+                    .append(escapeHtml(item.getSelectedSize())).append(" · Colour: ")
+                    .append(escapeHtml(item.getSelectedColor())).append("</small></td>")
+                    .append("<td style=\"text-align:center\">").append(item.getQuantity()).append("</td>")
+                    .append("<td style=\"text-align:right\">₹").append(item.getUnitPrice()).append("</td>")
+                    .append("<td style=\"text-align:right\">₹").append(item.getTotalPrice()).append("</td>")
+                    .append("</tr>");
+            }
+        }
+
+        String dateStr = order.getCreatedAt() != null
+                ? java.time.format.DateTimeFormatter.ofPattern("dd MMM yyyy")
+                    .withZone(java.time.ZoneId.of("Asia/Kolkata"))
+                    .format(order.getCreatedAt())
+                : "—";
+
+        StringBuilder addressLine = new StringBuilder();
+        if (order.getShippingApartmentSuite() != null && !order.getShippingApartmentSuite().isBlank()) {
+            addressLine.append(escapeHtml(order.getShippingApartmentSuite())).append(", ");
+        }
+        if (order.getShippingBuildingName() != null && !order.getShippingBuildingName().isBlank()) {
+            addressLine.append(escapeHtml(order.getShippingBuildingName())).append(", ");
+        }
+        addressLine.append(escapeHtml(order.getShippingStreetAddress()));
+
+        return "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"UTF-8\"/>"
+            + "<title>VASTRA Atelier Invoice - " + escapeHtml(order.getOrderNumber()) + "</title>"
+            + "<style>body{font-family:Arial,Helvetica,sans-serif;color:#111;margin:0;padding:36px;background:#fff;}"
+            + ".wrap{max-width:780px;margin:0 auto;border:1px solid #e5e1da;padding:36px;}"
+            + ".hdr{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #111;padding-bottom:20px;margin-bottom:24px;}"
+            + ".brand{font-size:24px;letter-spacing:0.25em;font-weight:700;}.sub{font-size:10px;letter-spacing:0.3em;color:#8a8a8a;margin-top:4px;}"
+            + ".meta{text-align:right;font-size:12px;line-height:1.6;}.grid{display:flex;justify-content:space-between;gap:24px;margin-bottom:24px;font-size:12px;line-height:1.6;}"
+            + "table{width:100%;border-collapse:collapse;margin-bottom:24px;font-size:13px;}"
+            + "th{background:#111;color:#fff;text-align:left;padding:10px;font-size:11px;letter-spacing:0.08em;text-transform:uppercase;}"
+            + "td{padding:12px 10px;border-bottom:1px solid #eee;vertical-align:top;}"
+            + ".totals{width:280px;margin-left:auto;font-size:13px;}.totals div{display:flex;justify-content:space-between;padding:5px 0;}"
+            + ".grand{border-top:2px solid #111;margin-top:6px;padding-top:10px!important;font-weight:700;font-size:15px;}"
+            + ".foot{margin-top:32px;padding-top:16px;border-top:1px solid #e5e1da;font-size:11px;color:#707070;text-align:center;}"
+            + "</style></head><body><div class=\"wrap\">"
+            + "<div class=\"hdr\"><div><div class=\"brand\">VASTRA</div><div class=\"sub\">ATELIER · ELEVATE YOUR STYLE</div></div>"
+            + "<div class=\"meta\"><strong>TAX INVOICE</strong><br/>Order: " + escapeHtml(order.getOrderNumber())
+            + "<br/>Date: " + dateStr + "<br/>Status: " + escapeHtml(String.valueOf(order.getOrderStatus())) + "</div></div>"
+            + "<div class=\"grid\"><div><strong>BILLED &amp; DELIVERED TO</strong><br/>"
+            + escapeHtml(order.getShippingFullName()) + "<br/>" + addressLine + "<br/>"
+            + escapeHtml(order.getShippingCity()) + ", " + escapeHtml(order.getShippingState()) + " - " + escapeHtml(order.getShippingPostalCode()) + "<br/>"
+            + escapeHtml(order.getShippingCountry()) + "<br/>Tel: " + escapeHtml(order.getShippingMobileNumber()) + "</div>"
+            + "<div><strong>PAYMENT INFORMATION</strong><br/>Method: " + escapeHtml(String.valueOf(order.getPaymentMethod()))
+            + "<br/>Status: " + escapeHtml(String.valueOf(order.getPaymentStatus())) + "</div></div>"
+            + "<table><thead><tr><th>Garment &amp; Specification</th><th style=\"text-align:center\">Qty</th>"
+            + "<th style=\"text-align:right\">Unit Price</th><th style=\"text-align:right\">Line Total</th></tr></thead>"
+            + "<tbody>" + rows + "</tbody></table>"
+            + "<div class=\"totals\">"
+            + "<div><span>Subtotal</span><span>₹" + order.getSubtotal() + "</span></div>"
+            + "<div><span>Collection Savings</span><span>- ₹" + (order.getDiscountAmount() != null ? order.getDiscountAmount() : BigDecimal.ZERO) + "</span></div>"
+            + "<div><span>Courier &amp; Handling</span><span>₹" + (order.getDeliveryCharge() != null ? order.getDeliveryCharge() : BigDecimal.ZERO) + "</span></div>"
+            + "<div class=\"grand\"><span>Total Payable</span><span>₹" + order.getTotalAmount() + "</span></div>"
+            + "</div>"
+            + "<div class=\"foot\">Thank you for choosing VASTRA Atelier · concierge@vastra-atelier.com · This is a computer-generated invoice.</div>"
+            + "</div></body></html>";
+    }
+
+    private String escapeHtml(String input) {
+        if (input == null) return "";
+        return input.replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;")
+                .replace("\"", "&quot;")
+                .replace("'", "&#39;");
+    }
+
     private Sort resolveSort(String sortBy) {
         if (sortBy == null) return Sort.by(Sort.Direction.DESC, "createdAt");
         switch (sortBy.toLowerCase().trim()) {

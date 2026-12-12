@@ -1,5 +1,6 @@
 package com.ecommerce.reglog.security;
 
+import com.ecommerce.reglog.repository.UserSessionRepository;
 import com.ecommerce.reglog.service.TokenBlacklistService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -26,13 +27,16 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtTokenProvider tokenProvider;
     private final UserDetailsServiceImpl userDetailsService;
     private final TokenBlacklistService tokenBlacklistService;
+    private final UserSessionRepository userSessionRepository;
 
     public JwtAuthenticationFilter(JwtTokenProvider tokenProvider,
                                    UserDetailsServiceImpl userDetailsService,
-                                   TokenBlacklistService tokenBlacklistService) {
+                                   TokenBlacklistService tokenBlacklistService,
+                                   UserSessionRepository userSessionRepository) {
         this.tokenProvider = tokenProvider;
         this.userDetailsService = userDetailsService;
         this.tokenBlacklistService = tokenBlacklistService;
+        this.userSessionRepository = userSessionRepository;
     }
 
     @Override
@@ -51,7 +55,23 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     Long userId = tokenProvider.getUserIdFromToken(jwt);
                     UserDetails userDetails = userDetailsService.loadUserById(userId);
 
-                    if (userDetails != null && userDetails.isEnabled() && userDetails.isAccountNonLocked()) {
+                    boolean versionValid = true;
+                    if (userDetails instanceof UserPrincipal principal) {
+                        Integer tokenVer = tokenProvider.getTokenVersionFromToken(jwt);
+                        if (tokenVer != null && tokenVer.intValue() != principal.getTokenVersion()) {
+                            versionValid = false;
+                            logger.warn("Stale token version {} for user {} (current {})", tokenVer, userId, principal.getTokenVersion());
+                        }
+                    }
+
+                    boolean sessionValid = true;
+                    String sessionId = tokenProvider.getSessionIdFromToken(jwt);
+                    if (StringUtils.hasText(sessionId) && !userSessionRepository.existsBySessionIdAndActiveTrue(sessionId)) {
+                        sessionValid = false;
+                        logger.warn("Revoked session {} used for user {}", sessionId, userId);
+                    }
+
+                    if (versionValid && sessionValid && userDetails != null && userDetails.isEnabled() && userDetails.isAccountNonLocked()) {
                         UsernamePasswordAuthenticationToken authentication =
                                 new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
                         authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));

@@ -31,6 +31,7 @@ public class OrderNotificationServiceImpl implements OrderNotificationService {
 
     private final NotificationOutboxWriter outboxWriter;
     private final NotificationService notificationService;
+    private final CustomerNotificationService customerNotificationService;
     private final ApplicationEventPublisher eventPublisher;
 
     @Value("${notification.whatsapp.default-country-code:91}")
@@ -40,8 +41,18 @@ public class OrderNotificationServiceImpl implements OrderNotificationService {
             NotificationOutboxWriter outboxWriter,
             NotificationService notificationService,
             ApplicationEventPublisher eventPublisher) {
+        this(outboxWriter, notificationService, null, eventPublisher);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public OrderNotificationServiceImpl(
+            NotificationOutboxWriter outboxWriter,
+            NotificationService notificationService,
+            CustomerNotificationService customerNotificationService,
+            ApplicationEventPublisher eventPublisher) {
         this.outboxWriter = outboxWriter;
         this.notificationService = notificationService;
+        this.customerNotificationService = customerNotificationService;
         this.eventPublisher = eventPublisher;
     }
 
@@ -103,6 +114,26 @@ public class OrderNotificationServiceImpl implements OrderNotificationService {
 
     private void enqueuePair(PurchaseOrder order, NotificationType type, String emailSubject, String waSubject) {
         User customer = order.getUser();
+        String orderNo = order.getOrderNumber() != null ? order.getOrderNumber() : String.valueOf(order.getId());
+        String category = switch (type) {
+            case ORDER_SHIPPED -> CustomerNotificationService.CAT_ORDER_SHIPPED;
+            case ORDER_OUT_FOR_DELIVERY -> CustomerNotificationService.CAT_OUT_FOR_DELIVERY;
+            case ORDER_DELIVERED -> CustomerNotificationService.CAT_ORDER_DELIVERED;
+            case ORDER_CANCELLATION -> CustomerNotificationService.CAT_ORDER_CANCELLATION;
+            default -> CustomerNotificationService.CAT_ORDER_CONFIRMATION;
+        };
+        if (customerNotificationService != null) {
+            customerNotificationService.recordNotification(
+                    customer,
+                    category,
+                    emailSubject,
+                    "Order #" + orderNo + " update: " + emailSubject,
+                    "IN_APP",
+                    "LIVE_" + type.name() + "_" + order.getId(),
+                    orderNo,
+                    "/orders/" + order.getId()
+            );
+        }
 
         String emailRecipient = OrderNotificationFormatter.resolveRecipientEmail(order, customer);
         outboxWriter.createIdempotentRecord(order, customer, type, NotificationChannel.EMAIL, emailRecipient, emailSubject)

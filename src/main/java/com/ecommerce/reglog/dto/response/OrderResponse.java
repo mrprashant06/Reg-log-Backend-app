@@ -39,6 +39,10 @@ public class OrderResponse {
     private String refundStatus;
     private BigDecimal refundAmount;
     private String returnReason;
+    private String promoCode;
+    private Boolean exchangeRequested;
+    private String exchangeReason;
+    private Instant exchangeRequestedAt;
     private Instant createdAt;
     private Instant updatedAt;
 
@@ -77,6 +81,10 @@ public class OrderResponse {
         res.setRefundStatus(o.getRefundStatus());
         res.setRefundAmount(o.getRefundAmount());
         res.setReturnReason(o.getReturnReason());
+        res.setPromoCode(o.getPromoCode());
+        res.setExchangeRequested(o.getExchangeRequested());
+        res.setExchangeReason(o.getExchangeReason());
+        res.setExchangeRequestedAt(o.getExchangeRequestedAt());
         res.setCreatedAt(o.getCreatedAt());
         res.setUpdatedAt(o.getUpdatedAt());
 
@@ -319,6 +327,38 @@ public class OrderResponse {
 
     public void setReturnReason(String returnReason) {
         this.returnReason = returnReason;
+    }
+
+    public String getPromoCode() {
+        return promoCode;
+    }
+
+    public void setPromoCode(String promoCode) {
+        this.promoCode = promoCode;
+    }
+
+    public Boolean getExchangeRequested() {
+        return exchangeRequested;
+    }
+
+    public void setExchangeRequested(Boolean exchangeRequested) {
+        this.exchangeRequested = exchangeRequested;
+    }
+
+    public String getExchangeReason() {
+        return exchangeReason;
+    }
+
+    public void setExchangeReason(String exchangeReason) {
+        this.exchangeReason = exchangeReason;
+    }
+
+    public Instant getExchangeRequestedAt() {
+        return exchangeRequestedAt;
+    }
+
+    public void setExchangeRequestedAt(Instant exchangeRequestedAt) {
+        this.exchangeRequestedAt = exchangeRequestedAt;
     }
 
     public Instant getCreatedAt() {

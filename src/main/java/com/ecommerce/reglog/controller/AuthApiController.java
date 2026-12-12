@@ -10,6 +10,8 @@ import com.ecommerce.reglog.security.UserPrincipal;
 import com.ecommerce.reglog.service.EmailService;
 import com.ecommerce.reglog.service.TokenBlacklistService;
 import com.ecommerce.reglog.service.WhatsAppNotificationService;
+import com.ecommerce.reglog.service.impl.CustomerNotificationService;
+import com.ecommerce.reglog.service.impl.UserSessionService;
 import com.ecommerce.reglog.util.ValidationUtils;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -47,6 +49,8 @@ public class AuthApiController {
     private final TokenBlacklistService tokenBlacklistService;
     private final EmailService emailService;
     private final WhatsAppNotificationService whatsAppNotificationService;
+    private final UserSessionService userSessionService;
+    private final CustomerNotificationService customerNotificationService;
 
     public AuthApiController(UserRepository userRepository,
                              OtpVerificationRepository otpVerificationRepository,
@@ -55,6 +59,20 @@ public class AuthApiController {
                              TokenBlacklistService tokenBlacklistService,
                              EmailService emailService,
                              WhatsAppNotificationService whatsAppNotificationService) {
+        this(userRepository, otpVerificationRepository, passwordEncoder, jwtTokenProvider,
+                tokenBlacklistService, emailService, whatsAppNotificationService, null, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public AuthApiController(UserRepository userRepository,
+                             OtpVerificationRepository otpVerificationRepository,
+                             PasswordEncoder passwordEncoder,
+                             JwtTokenProvider jwtTokenProvider,
+                             TokenBlacklistService tokenBlacklistService,
+                             EmailService emailService,
+                             WhatsAppNotificationService whatsAppNotificationService,
+                             UserSessionService userSessionService,
+                             CustomerNotificationService customerNotificationService) {
         this.userRepository = userRepository;
         this.otpVerificationRepository = otpVerificationRepository;
         this.passwordEncoder = passwordEncoder;
@@ -62,6 +80,36 @@ public class AuthApiController {
         this.tokenBlacklistService = tokenBlacklistService;
         this.emailService = emailService;
         this.whatsAppNotificationService = whatsAppNotificationService;
+        this.userSessionService = userSessionService;
+        this.customerNotificationService = customerNotificationService;
+    }
+
+    private Map<String, Object> buildUserMap(User user) {
+        Map<String, Object> userMap = new HashMap<>();
+        userMap.put("id", user.getId());
+        userMap.put("fullName", user.getFullName());
+        userMap.put("firstName", user.getFirstName());
+        userMap.put("lastName", user.getLastName());
+        userMap.put("email", user.getEmail());
+        userMap.put("phone", user.getPhone());
+        userMap.put("phoneNumber", user.getPhone());
+        userMap.put("gender", user.getGender());
+        userMap.put("dateOfBirth", user.getDateOfBirth());
+        userMap.put("profileImageUrl", user.getProfileImageUrl());
+        userMap.put("authPreference", user.getAuthPreference());
+        userMap.put("isEmailVerified", user.getIsEmailVerified());
+        userMap.put("isPhoneVerified", user.getIsPhoneVerified());
+        userMap.put("preferredPaymentMethod", user.getPreferredPaymentMethod());
+        userMap.put("whatsappOrderUpdatesOptIn", user.getWhatsappOrderUpdatesOptIn());
+        userMap.put("whatsappMarketingOptIn", user.getWhatsappMarketingOptIn());
+        userMap.put("marketingEmailOptIn", user.getMarketingEmailOptIn());
+        userMap.put("securityAlertsOptIn", user.getSecurityAlertsOptIn());
+        userMap.put("role", user.getRole());
+        userMap.put("roles", java.util.List.of(user.getRole() != null ? user.getRole() : "ROLE_CUSTOMER"));
+        userMap.put("status", user.getStatus());
+        userMap.put("lastLoginAt", user.getLastLoginAt());
+        userMap.put("createdAt", user.getCreatedAt());
+        return userMap;
     }
 
     private ResponseEntity<Map<String, Object>> errorResponse(HttpStatus status, String message) {
@@ -452,7 +500,7 @@ public class AuthApiController {
      */
     @PostMapping("/login")
     @Operation(summary = "User Login", description = "Authenticates user using Password or OTP and returns session JWT.")
-    public ResponseEntity<Map<String, Object>> login(@Valid @RequestBody LoginUserDto dto) {
+    public ResponseEntity<Map<String, Object>> login(@Valid @RequestBody LoginUserDto dto, HttpServletRequest request) {
         String rawIdentifier = dto.getIdentifier().trim();
         String lookupKey = normalizeOtpIdentifier(rawIdentifier);
         String authMode = dto.getAuthMode() != null ? dto.getAuthMode().toUpperCase().trim() : "PASSWORD";
@@ -497,20 +545,12 @@ public class AuthApiController {
         user.setLastLoginAt(Instant.now());
         userRepository.save(user);
 
-        // Generate JWT Access Token
+        // Generate Session & JWT Access Token
+        String sid = userSessionService != null ? userSessionService.createSession(user, request) : null;
         UserPrincipal principal = UserPrincipal.create(user);
-        String token = jwtTokenProvider.generateTokenFromUserPrincipal(principal);
+        String token = jwtTokenProvider.generateTokenFromUserPrincipal(principal, sid);
 
-        Map<String, Object> userMap = new HashMap<>();
-        userMap.put("id", user.getId());
-        userMap.put("fullName", user.getFullName());
-        userMap.put("email", user.getEmail());
-        userMap.put("phone", user.getPhone());
-        userMap.put("authPreference", user.getAuthPreference());
-        userMap.put("role", user.getRole());
-        userMap.put("roles", java.util.List.of(user.getRole() != null ? user.getRole() : "ROLE_CUSTOMER"));
-        userMap.put("status", user.getStatus());
-        userMap.put("lastLoginAt", user.getLastLoginAt());
+        Map<String, Object> userMap = buildUserMap(user);
 
         Map<String, Object> response = new HashMap<>();
         response.put("success", true);
@@ -630,6 +670,19 @@ public class AuthApiController {
         user.setPasswordHash(passwordEncoder.encode(dto.getNewPassword()));
         userRepository.save(user);
 
+        if (customerNotificationService != null) {
+            customerNotificationService.recordNotification(
+                    user,
+                    CustomerNotificationService.CAT_ACCOUNT_SECURITY,
+                    "Password Updated Successfully",
+                    "Your VASTRA Atelier account password was changed cleanly.",
+                    "IN_APP",
+                    "SEC_PW_" + Instant.now().toEpochMilli(),
+                    null,
+                    "/account/security"
+            );
+        }
+
         // Mark OTP consumed
         record.setIsConsumed(true);
         otpVerificationRepository.save(record);
@@ -705,6 +758,19 @@ public class AuthApiController {
         user.setPasswordHash(passwordEncoder.encode(dto.getNewPassword()));
         userRepository.save(user);
 
+        if (customerNotificationService != null) {
+            customerNotificationService.recordNotification(
+                    user,
+                    CustomerNotificationService.CAT_ACCOUNT_SECURITY,
+                    "Password Updated Successfully",
+                    "Your VASTRA Atelier account password was changed cleanly.",
+                    "IN_APP",
+                    "SEC_PW_" + Instant.now().toEpochMilli(),
+                    null,
+                    "/account/security"
+            );
+        }
+
         logger.info("Password successfully changed for user ID: {}", user.getId());
 
         Map<String, Object> response = new HashMap<>();
@@ -735,15 +801,7 @@ public class AuthApiController {
         }
 
         User user = optUser.get();
-        Map<String, Object> userMap = new HashMap<>();
-        userMap.put("id", user.getId());
-        userMap.put("fullName", user.getFullName());
-        userMap.put("email", user.getEmail());
-        userMap.put("phone", user.getPhone());
-        userMap.put("authPreference", user.getAuthPreference());
-        userMap.put("role", user.getRole());
-        userMap.put("roles", java.util.List.of(user.getRole() != null ? user.getRole() : "ROLE_CUSTOMER"));
-        userMap.put("status", user.getStatus());
+        Map<String, Object> userMap = buildUserMap(user);
 
         Map<String, Object> response = new HashMap<>();
         response.put("success", true);
@@ -763,6 +821,10 @@ public class AuthApiController {
             try {
                 Date expirationDate = jwtTokenProvider.getExpirationDateFromToken(token);
                 tokenBlacklistService.revokeToken(token, expirationDate.toInstant());
+                if (userSessionService != null) {
+                    String sid = jwtTokenProvider.getSessionIdFromToken(token);
+                    userSessionService.deactivateSessionBySid(sid);
+                }
             } catch (Exception e) {
                 logger.warn("Could not parse token expiration for blacklist revocation: {}", e.getMessage());
             }

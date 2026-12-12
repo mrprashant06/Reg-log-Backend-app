@@ -37,6 +37,7 @@ public class OrderController {
             @AuthenticationPrincipal UserPrincipal principal,
             @RequestParam(required = false) String query,
             @RequestParam(required = false) OrderStatus status,
+            @RequestParam(required = false) java.util.List<OrderStatus> statuses,
             @RequestParam(required = false) PaymentMethod paymentMethod,
             @RequestParam(required = false) String startDate,
             @RequestParam(required = false) String endDate,
@@ -47,6 +48,7 @@ public class OrderController {
         OrderFilterRequest req = new OrderFilterRequest();
         req.setQuery(query);
         req.setOrderStatus(status);
+        req.setOrderStatuses(statuses);
         req.setPaymentMethod(paymentMethod);
         req.setStartDate(startDate);
         req.setEndDate(endDate);
@@ -105,6 +107,31 @@ public class OrderController {
         OrderReturnRequest returnReq = (request != null) ? request : new OrderReturnRequest();
         OrderResponse order = orderService.requestReturn(principal.getId(), orderId, returnReq);
         return ResponseEntity.ok(ApiResponse.success("Return request submitted successfully", order));
+    }
+
+    @PostMapping("/{orderId}/exchange")
+    @Operation(summary = "Request Exchange for Delivered Order")
+    public ResponseEntity<ApiResponse<OrderResponse>> requestExchange(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable Long orderId,
+            @RequestBody(required = false) OrderReturnRequest request) {
+        OrderReturnRequest exchangeReq = (request != null) ? request : new OrderReturnRequest();
+        OrderResponse order = orderService.requestExchange(principal.getId(), orderId, exchangeReq);
+        return ResponseEntity.ok(ApiResponse.success("Exchange request submitted successfully", order));
+    }
+
+    @GetMapping("/{orderId}/invoice")
+    @Operation(summary = "Download Order Invoice", description = "Returns a formatted HTML invoice document for an owned order.")
+    public ResponseEntity<String> downloadInvoice(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable Long orderId) {
+        OrderResponse order = orderService.getOrderById(principal.getId(), orderId);
+        String html = orderService.generateInvoiceHtml(principal.getId(), orderId);
+        String safeFileName = "VASTRA-Invoice-" + (order.getOrderNumber() != null ? order.getOrderNumber() : orderId) + ".html";
+        return ResponseEntity.ok()
+                .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + safeFileName + "\"")
+                .contentType(org.springframework.http.MediaType.TEXT_HTML)
+                .body(html);
     }
 
     @DeleteMapping("/{orderId}")

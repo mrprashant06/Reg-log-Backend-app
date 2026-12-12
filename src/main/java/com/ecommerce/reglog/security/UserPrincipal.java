@@ -17,16 +17,18 @@ public class UserPrincipal implements UserDetails {
     private final String firstName;
     private final String lastName;
     private final UserStatus status;
+    private final int tokenVersion;
     private final Collection<? extends GrantedAuthority> authorities;
 
     public UserPrincipal(Long id, String email, String password, String firstName, String lastName,
-                         UserStatus status, Collection<? extends GrantedAuthority> authorities) {
+                         UserStatus status, int tokenVersion, Collection<? extends GrantedAuthority> authorities) {
         this.id = id;
         this.email = email;
         this.password = password;
         this.firstName = firstName;
         this.lastName = lastName;
         this.status = status;
+        this.tokenVersion = tokenVersion;
         this.authorities = authorities;
     }
 
@@ -45,8 +47,13 @@ public class UserPrincipal implements UserDetails {
                 user.getFirstName(),
                 user.getLastName(),
                 user.getStatus(),
+                user.getTokenVersion() != null ? user.getTokenVersion() : 0,
                 authorities
         );
+    }
+
+    public int getTokenVersion() {
+        return tokenVersion;
     }
 
     public Long getId() {

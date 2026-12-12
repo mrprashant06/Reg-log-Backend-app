@@ -3,6 +3,7 @@ package com.ecommerce.reglog.entity;
 import com.ecommerce.reglog.enums.UserStatus;
 import jakarta.persistence.*;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -45,6 +46,27 @@ public class User {
 
     @Column(name = "whatsapp_marketing_opt_in", nullable = false)
     private Boolean whatsappMarketingOptIn = false;
+
+    @Column(name = "gender", length = 30)
+    private String gender;
+
+    @Column(name = "date_of_birth")
+    private LocalDate dateOfBirth;
+
+    @Column(name = "profile_image_url", columnDefinition = "TEXT")
+    private String profileImageUrl;
+
+    @Column(name = "preferred_payment_method", length = 30)
+    private String preferredPaymentMethod = "PAYU";
+
+    @Column(name = "marketing_email_opt_in")
+    private Boolean marketingEmailOptIn = false;
+
+    @Column(name = "security_alerts_opt_in")
+    private Boolean securityAlertsOptIn = true;
+
+    @Column(name = "token_version")
+    private Integer tokenVersion = 0;
 
     @Column(name = "role", nullable = false, length = 20)
     private String role = "ROLE_CUSTOMER";
@@ -107,6 +129,18 @@ public class User {
         }
         if (this.authPreference == null) {
             this.authPreference = "PASSWORD";
+        }
+        if (this.preferredPaymentMethod == null) {
+            this.preferredPaymentMethod = "PAYU";
+        }
+        if (this.marketingEmailOptIn == null) {
+            this.marketingEmailOptIn = false;
+        }
+        if (this.securityAlertsOptIn == null) {
+            this.securityAlertsOptIn = true;
+        }
+        if (this.tokenVersion == null) {
+            this.tokenVersion = 0;
         }
     }
 
@@ -242,6 +276,62 @@ public class User {
 
     public void setLastLoginAt(Instant lastLoginAt) {
         this.lastLoginAt = lastLoginAt;
+    }
+
+    public String getGender() {
+        return gender;
+    }
+
+    public void setGender(String gender) {
+        this.gender = gender;
+    }
+
+    public LocalDate getDateOfBirth() {
+        return dateOfBirth;
+    }
+
+    public void setDateOfBirth(LocalDate dateOfBirth) {
+        this.dateOfBirth = dateOfBirth;
+    }
+
+    public String getProfileImageUrl() {
+        return profileImageUrl;
+    }
+
+    public void setProfileImageUrl(String profileImageUrl) {
+        this.profileImageUrl = profileImageUrl;
+    }
+
+    public String getPreferredPaymentMethod() {
+        return preferredPaymentMethod != null ? preferredPaymentMethod : "PAYU";
+    }
+
+    public void setPreferredPaymentMethod(String preferredPaymentMethod) {
+        this.preferredPaymentMethod = preferredPaymentMethod;
+    }
+
+    public Boolean getMarketingEmailOptIn() {
+        return Boolean.TRUE.equals(marketingEmailOptIn);
+    }
+
+    public void setMarketingEmailOptIn(Boolean marketingEmailOptIn) {
+        this.marketingEmailOptIn = Boolean.TRUE.equals(marketingEmailOptIn);
+    }
+
+    public Boolean getSecurityAlertsOptIn() {
+        return securityAlertsOptIn == null || securityAlertsOptIn;
+    }
+
+    public void setSecurityAlertsOptIn(Boolean securityAlertsOptIn) {
+        this.securityAlertsOptIn = securityAlertsOptIn;
+    }
+
+    public Integer getTokenVersion() {
+        return tokenVersion != null ? tokenVersion : 0;
+    }
+
+    public void setTokenVersion(Integer tokenVersion) {
+        this.tokenVersion = tokenVersion != null ? tokenVersion : 0;
     }
 
     // Convenience & Compatibility methods

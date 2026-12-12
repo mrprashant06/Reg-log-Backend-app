@@ -27,8 +27,17 @@ public class ProductReview {
     @Column(length = 1000)
     private String comment;
 
+    @Column(name = "verified_purchase")
+    private Boolean verifiedPurchase = true;
+
+    @Column(name = "order_number", length = 64)
+    private String orderNumber;
+
     @Column(name = "created_at", updatable = false)
     private Instant createdAt = Instant.now();
+
+    @Column(name = "updated_at")
+    private Instant updatedAt = Instant.now();
 
     public ProductReview() {}
 
@@ -37,7 +46,21 @@ public class ProductReview {
         this.user = user;
         this.rating = rating != null ? rating : 5;
         this.comment = comment;
+        this.verifiedPurchase = true;
         this.createdAt = Instant.now();
+        this.updatedAt = Instant.now();
+    }
+
+    @PrePersist
+    protected void onCreate() {
+        if (this.createdAt == null) this.createdAt = Instant.now();
+        if (this.updatedAt == null) this.updatedAt = Instant.now();
+        if (this.verifiedPurchase == null) this.verifiedPurchase = true;
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        this.updatedAt = Instant.now();
     }
 
     public Long getId() {
@@ -86,5 +109,29 @@ public class ProductReview {
 
     public void setCreatedAt(Instant createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(Instant updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+
+    public Boolean getVerifiedPurchase() {
+        return verifiedPurchase == null || verifiedPurchase;
+    }
+
+    public void setVerifiedPurchase(Boolean verifiedPurchase) {
+        this.verifiedPurchase = verifiedPurchase;
+    }
+
+    public String getOrderNumber() {
+        return orderNumber;
+    }
+
+    public void setOrderNumber(String orderNumber) {
+        this.orderNumber = orderNumber;
     }
 }

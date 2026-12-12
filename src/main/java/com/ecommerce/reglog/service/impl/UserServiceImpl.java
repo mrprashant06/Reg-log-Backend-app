@@ -61,10 +61,45 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public UserProfileResponse updateProfile(Long userId, UpdateProfileRequest request) {
         User user = findUserById(userId);
-        user.setFirstName(request.getFirstName().trim());
-        user.setLastName(request.getLastName().trim());
+        if (StringUtils.hasText(request.getFullName())) {
+            user.setFullName(request.getFullName().trim());
+        } else {
+            String first = request.getFirstName() != null ? request.getFirstName().trim() : user.getFirstName();
+            String last = request.getLastName() != null ? request.getLastName().trim() : user.getLastName();
+            String combined = (first + " " + last).trim();
+            if (!StringUtils.hasText(combined)) {
+                throw new BadRequestException("Name cannot be empty");
+            }
+            user.setFullName(combined);
+        }
         if (request.getPhoneNumber() != null) {
-            user.setPhoneNumber(request.getPhoneNumber().trim());
+            String nextPhone = request.getPhoneNumber().trim();
+            if (!nextPhone.equals(user.getPhoneNumber())) {
+                user.setPhoneNumber(nextPhone.isEmpty() ? null : nextPhone);
+            }
+        }
+        if (request.getGender() != null) {
+            user.setGender(request.getGender().isBlank() ? null : request.getGender().trim());
+        }
+        if (request.getDateOfBirth() != null) {
+            if (request.getDateOfBirth().isAfter(java.time.LocalDate.now())) {
+                throw new BadRequestException("Date of birth cannot be in the future");
+            }
+            user.setDateOfBirth(request.getDateOfBirth());
+        }
+        if (request.getProfileImageUrl() != null) {
+            String img = request.getProfileImageUrl().trim();
+            if (img.isEmpty()) {
+                user.setProfileImageUrl(null);
+            } else if (img.startsWith("data:image/png;base64,")
+                    || img.startsWith("data:image/jpeg;base64,")
+                    || img.startsWith("data:image/webp;base64,")
+                    || img.startsWith("http://")
+                    || img.startsWith("https://")) {
+                user.setProfileImageUrl(img);
+            } else {
+                throw new BadRequestException("Unsupported profile image format. Upload PNG, JPEG, or WebP.");
+            }
         }
         User updated = userRepository.save(user);
         return mapToUserProfileResponse(updated);
@@ -238,6 +273,16 @@ public class UserServiceImpl implements UserService {
         );
         response.setWhatsappOrderUpdatesOptIn(user.getWhatsappOrderUpdatesOptIn());
         response.setWhatsappMarketingOptIn(user.getWhatsappMarketingOptIn());
+        response.setPhone(user.getPhone());
+        response.setGender(user.getGender());
+        response.setDateOfBirth(user.getDateOfBirth());
+        response.setProfileImageUrl(user.getProfileImageUrl());
+        response.setAuthPreference(user.getAuthPreference());
+        response.setIsEmailVerified(user.getIsEmailVerified());
+        response.setIsPhoneVerified(user.getIsPhoneVerified());
+        response.setPreferredPaymentMethod(user.getPreferredPaymentMethod());
+        response.setMarketingEmailOptIn(user.getMarketingEmailOptIn());
+        response.setSecurityAlertsOptIn(user.getSecurityAlertsOptIn());
         return response;
     }
 

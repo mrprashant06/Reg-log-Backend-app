@@ -50,10 +50,14 @@ public class JwtTokenProvider {
 
     public String generateToken(Authentication authentication) {
         UserPrincipal userPrincipal = (UserPrincipal) authentication.getPrincipal();
-        return generateTokenFromUserPrincipal(userPrincipal);
+        return generateTokenFromUserPrincipal(userPrincipal, null);
     }
 
     public String generateTokenFromUserPrincipal(UserPrincipal userPrincipal) {
+        return generateTokenFromUserPrincipal(userPrincipal, null);
+    }
+
+    public String generateTokenFromUserPrincipal(UserPrincipal userPrincipal, String sessionId) {
         Date now = new Date();
         Date expiryDate = new Date(now.getTime() + jwtExpirationMs);
 
@@ -61,15 +65,35 @@ public class JwtTokenProvider {
                 .map(GrantedAuthority::getAuthority)
                 .collect(Collectors.toList());
 
-        return Jwts.builder()
+        var builder = Jwts.builder()
                 .subject(Long.toString(userPrincipal.getId()))
                 .claim("email", userPrincipal.getUsername())
                 .claim("name", userPrincipal.getFirstName() + " " + userPrincipal.getLastName())
                 .claim("roles", roles)
+                .claim("ver", userPrincipal.getTokenVersion())
                 .issuedAt(now)
                 .expiration(expiryDate)
-                .signWith(secretKey)
-                .compact();
+                .signWith(secretKey);
+
+        if (sessionId != null && !sessionId.isBlank()) {
+            builder.claim("sid", sessionId);
+        }
+
+        return builder.compact();
+    }
+
+    public Integer getTokenVersionFromToken(String token) {
+        Claims claims = getClaimsFromToken(token);
+        Object ver = claims.get("ver");
+        if (ver instanceof Number num) {
+            return num.intValue();
+        }
+        return null;
+    }
+
+    public String getSessionIdFromToken(String token) {
+        Claims claims = getClaimsFromToken(token);
+        return claims.get("sid", String.class);
     }
 
     public Long getUserIdFromToken(String token) {
